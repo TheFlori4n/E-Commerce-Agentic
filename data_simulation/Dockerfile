@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY pyproject.toml ./
-COPY sim ./sim
+COPY app ./app
 
 RUN pip install --no-cache-dir . \
     && useradd -r -u 10001 appuser \
@@ -17,5 +17,5 @@ RUN pip install --no-cache-dir . \
 
 USER appuser
 
-ENTRYPOINT ["python", "-m", "sim"]
+ENTRYPOINT ["python", "-m", "app"]
 CMD ["--mode", "realtime"]

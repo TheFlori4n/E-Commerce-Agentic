@@ -1,4 +1,4 @@
-"""Command-line interface for running NAOH LLM-powered real-time or burst simulations."""
+"""Thin command-line presentation layer delegating execution to bootstrap.build_runner."""
 
 from __future__ import annotations
 
@@ -8,19 +8,19 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
-from sim.config import SimulationConfig
-from sim.runner import SimulationRunner
+from app.bootstrap import build_runner
+from app.core.config import SimulationConfig
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="naoh-sim",
-        description="LLM-powered real-time & burst e-commerce simulator calling NAOH backend APIs.",
+        description="LLM-powered real-time & burst e-commerce simulator (Customer + Seller only).",
     )
-    parser.add_argument("--base-url", default=None, help="Backend API v1 base URL (default from env or localhost:8000)")
-    parser.add_argument("--llm-base-url", default=None, help="OpenAI-compatible LLM base URL (default SIM_LLM_API_BASE)")
-    parser.add_argument("--llm-model", default=None, help="LLM model name (default SIM_LLM_MODEL)")
-    parser.add_argument("--mode", choices=("realtime", "burst"), default=None, help="Execution mode (default SIM_MODE or realtime)")
+    parser.add_argument("--base-url", default=None, help="Backend API v1 base URL")
+    parser.add_argument("--llm-base-url", default=None, help="OpenAI-compatible LLM base URL")
+    parser.add_argument("--llm-model", default=None, help="LLM model name")
+    parser.add_argument("--mode", choices=("realtime", "burst"), default=None, help="Execution mode")
     parser.add_argument("--interval-min", type=float, default=None, help="Min sleep seconds in realtime mode")
     parser.add_argument("--interval-max", type=float, default=None, help="Max sleep seconds in realtime mode")
     parser.add_argument("--duration", type=float, default=None, help="Stop after N seconds (optional)")
@@ -33,14 +33,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
+    args = build_parser().parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    kwargs: dict[str, object] = {}
-    optional_map = {
+    optional_map: dict[str, object] = {
         "base_url": args.base_url,
         "llm_api_base": args.llm_base_url,
         "llm_model": args.llm_model,
@@ -53,12 +51,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "dry_run": args.dry_run,
         "state_path": args.state_file,
     }
-    for key, val in optional_map.items():
-        if val is not None:
-            kwargs[key] = val
-
-    config = SimulationConfig(**kwargs)  # type: ignore[arg-type]
-    summary = SimulationRunner(config).run()
+    config = SimulationConfig(**{k: v for k, v in optional_map.items() if v is not None})  # type: ignore[arg-type]
+    summary = build_runner(config).run()
     logging.getLogger("naoh-sim").info("Summary JSON:\n%s", json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if int(summary["errors"]) == 0 else 1
 

@@ -1,4 +1,4 @@
-"""Typed HTTP client for calling ecom-backend REST APIs (never invokes ecom-agent)."""
+"""HTTP adapter implementing MarketplaceGateway against ecom-backend REST APIs."""
 
 from __future__ import annotations
 
@@ -7,9 +7,12 @@ from uuid import uuid4
 
 import httpx
 
+from app.domain.errors import GatewayError
+from app.domain.models import AddressData, ShopApplicationData
 
-class BackendApiClient:
-    """Thin wrapper around httpx.Client for marketplace simulation actions."""
+
+class HttpxMarketplaceGateway:
+    """Calls customer and seller endpoints on ecom-backend (never admin or agent)."""
 
     def __init__(self, base_url: str, *, timeout: float = 15.0, client: httpx.Client | None = None) -> None:
         self._owns_client = client is None
@@ -35,8 +38,11 @@ class BackendApiClient:
         params: dict[str, Any] | None = None,
     ) -> Any:
         headers = {"Authorization": f"Bearer {token}"} if token else {}
-        resp = self._client.request(method, path, headers=headers, json=json_body, params=params)
-        resp.raise_for_status()
+        try:
+            resp = self._client.request(method, path, headers=headers, json=json_body, params=params)
+            resp.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise GatewayError(f"Backend {method} {path} failed: {exc}") from exc
         return None if resp.status_code == 204 or not resp.content else resp.json()
 
     def register(self, email: str, full_name: str, password: str) -> dict[str, Any]:
@@ -45,8 +51,8 @@ class BackendApiClient:
     def login(self, email: str, password: str) -> str:
         return str(self._req("POST", "/auth/login", json_body={"email": email, "password": password})["access_token"])
 
-    def create_address(self, token: str, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._req("POST", "/users/me/addresses", token=token, json_body=payload)
+    def create_address(self, token: str, address: AddressData) -> dict[str, Any]:
+        return self._req("POST", "/users/me/addresses", token=token, json_body=address.to_payload())
 
     def list_addresses(self, token: str) -> list[dict[str, Any]]:
         return list(self._req("GET", "/users/me/addresses", token=token) or [])
@@ -133,5 +139,14 @@ class BackendApiClient:
     def adjust_stock(self, seller_token: str, variant_id: str, delta: int, reason: str) -> dict[str, Any]:
         return self._req("POST", f"/inventory/{variant_id}/adjust", token=seller_token, json_body={"delta": delta, "reason": reason})
 
-    def apply_seller(self, token: str, payload: dict[str, str]) -> dict[str, Any]:
-        return self._req("POST", "/seller-applications", token=token, json_body=payload)
+    def apply_seller(self, token: str, application: ShopApplicationData) -> dict[str, Any]:
+        return self._req(
+            "POST",
+            "/seller-applications",
+            token=token,
+            json_body={
+                "shop_name": application.shop_name,
+                "slug": application.slug,
+                "business_type": application.business_type,
+            },
+        )

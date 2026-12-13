@@ -245,9 +245,30 @@ services:
       backend:
         condition: service_healthy
 
+  data-simulation:
+    build:
+      context: ./data_simulation
+    container_name: ecommerce-data-simulation
+    profiles: ["simulation"]
+    restart: unless-stopped
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./data_simulation/.env.simulation
+        required: false
+    environment:
+      SIM_BACKEND_URL: http://backend:8000/api/v1
+      SIM_STATE_PATH: /app/state/sim_state.json
+    volumes:
+      - simulation_state:/app/state
+    depends_on:
+      backend:
+        condition: service_healthy
+
 
 volumes:
   ecommerce_data:
   recommendation_postgres_data:
   minio_data:
   agent_conversations:
+  simulation_state:

@@ -40,16 +40,18 @@ SELECT ('00000004-0000-0000-0001-' || lpad(u::text, 12, '0'))::uuid,
        'synthetic.user.' || lpad(u::text, 4, '0') || '@synthetic.invalid',
        '0977' || lpad(u::text, 6, '0'),
        '$argon2id$v=19$m=65536,t=3,p=4$wij5/HQQzPArA1RgaQogcg$dazDD7SwhqHyNXiV7xPJrQF7kAs6Wxl9vVMsst/NhdI',
-       'Synthetic ML User ' || lpad(u::text, 3, '0'),
-       'https://api.dicebear.com/7.x/bottts/svg?seed=synthetic_ml_' || u,
+       (ARRAY['Nguyễn','Trần','Lê','Phạm','Hoàng','Huỳnh','Phan','Vũ','Võ','Đặng','Bùi','Đỗ'])[((u - 1) % 12) + 1] || ' ' ||
+       (ARRAY['Minh','Gia','Thanh','Quốc','Ngọc','Thu','Hải','Đức','Khánh','Phương'])[(((u - 1) / 12) % 10) + 1] || ' ' ||
+       (ARRAY['Anh','Khang','Linh','Huy','Vy','Tuấn','Nhi','Đạt','Thảo','Nam','Quân','Trang','Bảo','Hương','Sơn'])[((u - 1) % 15) + 1],
+       'https://api.dicebear.com/7.x/avataaars/svg?seed=naoh_buyer_' || u,
        'active',
        NOW() - INTERVAL '95 days',
        NOW() - INTERVAL '95 days',
        NOW() - INTERVAL '95 days'
 FROM generate_series(1, 120) AS s(u)
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, avatar_url = EXCLUDED.avatar_url, updated_at = NOW();
 
--- Assign CUSTOMER role to all 120 synthetic users
+-- Assign CUSTOMER role to all 120 cohort users
 INSERT INTO user_roles (user_id, role_id)
 SELECT u.id, r.id
 FROM (
@@ -69,17 +71,19 @@ INSERT INTO user_addresses (
 )
 SELECT ('00000004-0000-0000-0008-' || lpad(u::text, 12, '0'))::uuid,
        ('00000004-0000-0000-0001-' || lpad(u::text, 12, '0'))::uuid,
-       'Synthetic ML User ' || lpad(u::text, 3, '0'),
+       (ARRAY['Nguyễn','Trần','Lê','Phạm','Hoàng','Huỳnh','Phan','Vũ','Võ','Đặng','Bùi','Đỗ'])[((u - 1) % 12) + 1] || ' ' ||
+       (ARRAY['Minh','Gia','Thanh','Quốc','Ngọc','Thu','Hải','Đức','Khánh','Phương'])[(((u - 1) / 12) % 10) + 1] || ' ' ||
+       (ARRAY['Anh','Khang','Linh','Huy','Vy','Tuấn','Nhi','Đạt','Thảo','Nam','Quân','Trang','Bảo','Hương','Sơn'])[((u - 1) % 15) + 1],
        '0977' || lpad(u::text, 6, '0'),
        (ARRAY['TP. Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Cần Thơ', 'Bình Dương'])[((u - 1) % 5) + 1],
        'Quận ' || (((u - 1) % 9) + 1)::text,
        'Phường ' || (((u - 1) % 15) + 1)::text,
-       'Khu thực nghiệm Recommendation số ' || (u * 5)::text,
+       'Số ' || (u * 5)::text || ' Đường ' || (ARRAY['Cách Mạng Tháng Tám','Nguyễn Văn Linh','Phan Văn Trị','Hoàng Diệu','Võ Thị Sáu'])[((u - 1) % 5) + 1],
        TRUE,
        NOW() - INTERVAL '95 days',
        NOW() - INTERVAL '95 days'
 FROM generate_series(1, 120) AS s(u)
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET recipient_name = EXCLUDED.recipient_name, address_line = EXCLUDED.address_line, updated_at = NOW();
 
 -- -----------------------------------------------------------------------------
 -- 2. TEMPORARY EVENT PLANNING TABLE
@@ -291,12 +295,12 @@ SELECT ('00000004-0000-0000-0020-' || lpad(event_id::text, 12, '0'))::uuid,
        'COMPLETED',
        unit_price,
        json_build_object(
-         'recipient_name', 'Synthetic ML User',
+         'recipient_name', COALESCE((SELECT u.full_name FROM users u WHERE u.id = _ml_planned_events.user_id), 'Khách hàng NAOH'),
          'recipient_phone', '0977000000',
          'province', 'TP. Hồ Chí Minh',
          'district', 'Quận 1',
          'ward', 'Phường Bến Nghé',
-         'address_line', 'Khu vực thử nghiệm Recommendation'
+         'address_line', 'Số ' || (event_id % 250 + 10)::text || ' Đường Nguyễn Thị Minh Khai'
        ),
        ('00000004-0000-0000-0099-' || lpad(event_id::text, 12, '0'))::uuid,
        md5('ml_hash_' || event_id::text),
@@ -333,7 +337,7 @@ SELECT ('00000004-0000-0000-0022-' || lpad(event_id::text, 12, '0'))::uuid,
        variant_id,
        product_name,
        sku,
-       json_build_object('color', 'Standard', 'synthetic', true),
+       json_build_object('phien_ban', 'Tiêu chuẩn'),
        unit_price,
        1,
        unit_price
@@ -395,13 +399,44 @@ SELECT ('00000004-0000-0000-0026-' || lpad(event_id::text, 12, '0'))::uuid,
        product_id,
        ('00000004-0000-0000-0022-' || lpad(event_id::text, 12, '0'))::uuid,
        5,
-       'Sản phẩm mô phỏng đạt chất lượng tốt theo sở thích người dùng.',
+       (ARRAY[
+         'Sản phẩm chất lượng tốt, đúng thông số mô tả và đóng gói chắc chắn.',
+         'Giao hàng nhanh, kiểm tra hàng nguyên seal rất yên tâm, sẽ tiếp tục ủng hộ shop.',
+         'Dùng rất ổn trong tầm giá, thiết kế đẹp và tiện dụng hằng ngày.',
+         'Shop tư vấn nhiệt tình, giao đủ phụ kiện đi kèm, hoàn toàn hài lòng.',
+         'Sản phẩm bền đẹp, trải nghiệm sử dụng vượt mong đợi so với mức giá.'
+       ])[(event_id % 5) + 1],
        'approved',
        occurred_at + INTERVAL '2 hours',
        occurred_at + INTERVAL '2 hours'
 FROM _ml_planned_events
 WHERE event_type = 'purchase' AND event_id % 2 = 0
-ON CONFLICT (order_item_id) DO NOTHING;
+ON CONFLICT (order_item_id) DO UPDATE SET
+  comment = EXCLUDED.comment,
+  updated_at = NOW();
+
+-- Sync order_items display snapshots on re-run
+UPDATE order_items oi
+SET product_name = p.name,
+    sku_snapshot = v.sku,
+    attributes_snapshot = v.attributes
+FROM products p, product_variants v
+WHERE oi.id::text LIKE '00000004-0000-0000-0022-%'
+  AND p.id = oi.product_id
+  AND v.id = oi.variant_id;
+
+UPDATE orders o
+SET shipping_address_snapshot = json_build_object(
+      'recipient_name', u.full_name,
+      'recipient_phone', u.phone,
+      'province', 'TP. Hồ Chí Minh',
+      'district', 'Quận 1',
+      'ward', 'Phường Bến Nghé',
+      'address_line', 'Số 45 Đường Nguyễn Thị Minh Khai'
+    )
+FROM users u
+WHERE o.id::text LIKE '00000004-0000-0000-0020-%'
+  AND u.id = o.user_id;
 
 COMMIT;
 

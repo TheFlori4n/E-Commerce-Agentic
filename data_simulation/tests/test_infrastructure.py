@@ -30,6 +30,10 @@ def test_backend_gateway_requests_headers_and_error_wrapping() -> None:
             body = json.loads(request.content.decode("utf-8"))
             assert body["shop_name"] == "Gia Dụng An Nhiên"
             return httpx.Response(201, json={"status": "pending"})
+        if request.url.path == "/api/v1/seller/inventory/shops/shop-1/low-stock":
+            return httpx.Response(200, json=[{"variant_id": "v-1", "sku": "SKU-1"}])
+        if request.url.path == "/api/v1/seller/inventory/v-1/adjust":
+            return httpx.Response(200, json={"variant_id": "v-1", "quantity_on_hand": 50})
         return httpx.Response(500, json={"detail": "boom"})
 
     client = httpx.Client(base_url="http://test.local/api/v1", transport=httpx.MockTransport(handler))
@@ -39,6 +43,8 @@ def test_backend_gateway_requests_headers_and_error_wrapping() -> None:
         gw.add_wishlist(token, "p1")
         resp = gw.apply_seller(token, ShopApplicationData("Gia Dụng An Nhiên", "gia-dung-an-nhien-1", "individual"))
         assert resp["status"] == "pending"
+        assert gw.list_low_stock(token, "shop-1")[0]["variant_id"] == "v-1"
+        assert gw.adjust_stock(token, "v-1", 40, "Nhập kho")["quantity_on_hand"] == 50
         with pytest.raises(GatewayError):
             gw.get_product("bad-id")
 
@@ -100,6 +106,27 @@ def test_llm_generator_rejects_forbidden_words_missing_key_and_http_error() -> N
         pytest.raises(GatewayError),
     ):
         err_gen.generate_shop_application(101)
+
+
+@pytest.mark.unit
+def test_llm_generator_handles_nested_aliased_profile_and_prose_wrapped_json() -> None:
+    raw = (
+        "Dưới đây là hồ sơ khách hàng:\n"
+        '{"customer": {"name": "Lê Hoàng Nam", "phone_number": "0912-345-678"}, '
+        '"address": {"city": "Đà Nẵng", "quan_huyen": "Quận Hải Châu", '
+        '"phuong_xa": "Phường Thạch Thang", "dia_chi": "45 Lê Duẩn"}}'
+    )
+    client = httpx.Client(
+        base_url="https://llm.local/v1",
+        transport=httpx.MockTransport(lambda _req: httpx.Response(200, json={"choices": [{"message": {"content": raw}}]})),
+    )
+    with OpenAICompatibleContentGenerator("https://llm.local/v1", "sk-test", "cx/gpt-6-luna", client=client) as gen:
+        profile = gen.generate_customer_profile()
+
+    assert profile.full_name == "Lê Hoàng Nam"
+    assert profile.address.recipient_phone == "0912345678"
+    assert profile.address.province == "Đà Nẵng"
+    assert profile.address.address_line == "45 Lê Duẩn"
 
 
 @pytest.mark.unit

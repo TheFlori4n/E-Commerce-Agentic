@@ -134,10 +134,10 @@ class HttpxMarketplaceGateway:
         return self._req("POST", f"/seller/products/{product_id}/submit", token=seller_token)
 
     def list_low_stock(self, seller_token: str, shop_id: str) -> list[dict[str, Any]]:
-        return list(self._req("GET", f"/inventory/shops/{shop_id}/low-stock", token=seller_token) or [])
+        return list(self._req("GET", f"/seller/inventory/shops/{shop_id}/low-stock", token=seller_token) or [])
 
     def adjust_stock(self, seller_token: str, variant_id: str, delta: int, reason: str) -> dict[str, Any]:
-        return self._req("POST", f"/inventory/{variant_id}/adjust", token=seller_token, json_body={"delta": delta, "reason": reason})
+        return self._req("POST", f"/seller/inventory/{variant_id}/adjust", token=seller_token, json_body={"delta": delta, "reason": reason})
 
     def apply_seller(self, token: str, application: ShopApplicationData) -> dict[str, Any]:
         return self._req(

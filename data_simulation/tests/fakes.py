@@ -72,7 +72,11 @@ class FakeGateway:
 
     def get_order_detail(self, token: str, order_id: str) -> dict[str, Any]:
         self.calls.append("order_detail")
-        return {"id": order_id, "shop_orders": [{"id": "part-1"}]}
+        return {
+            "order": {"id": order_id, "order_number": "ORD-001", "status": "PENDING"},
+            "shop_orders": [{"order": {"id": "part-1", "status": "PENDING"}, "shop_name": "CyberStore", "items": []}],
+            "shipping_address": {},
+        }
 
     def advance_shop_order(self, seller_token: str, part_id: str) -> dict[str, Any]:
         self.calls.append(f"advance:{part_id}")

@@ -98,7 +98,10 @@ class PlaceAndProgressOrderUseCase:
         shop_orders = detail.get("shop_orders") or []
         if not shop_orders:
             return EventResult(self.name, f"order {order['order_number']} created")
-        return self._progress_order(customer.token, str(product["shop_id"]), str(shop_orders[0]["id"]), str(order["order_number"]))
+        first_part = shop_orders[0]
+        part_order = first_part.get("order") if isinstance(first_part, dict) else None
+        part_id = str(part_order["id"] if isinstance(part_order, dict) and "id" in part_order else first_part["id"])
+        return self._progress_order(customer.token, str(product["shop_id"]), part_id, str(order["order_number"]))
 
     def _progress_order(self, customer_token: str, shop_id: str, part_id: str, order_number: str) -> EventResult:
         roll = self._rng.random()

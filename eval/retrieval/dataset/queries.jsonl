@@ -1,0 +1,280 @@
+{"_id": "A01", "text": "điện thoại", "group": "A_head_category", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Main smartphones outrank cases/chargers"}
+{"_id": "A02", "text": "pin dự phòng", "group": "A_head_category", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Power banks"}
+{"_id": "A03", "text": "sạc nhanh", "group": "A_head_category", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Fast chargers and cables"}
+{"_id": "A04", "text": "ốp lưng điện thoại", "group": "A_head_category", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Phone cases outrank smartphones"}
+{"_id": "A05", "text": "laptop", "group": "A_head_category", "root_category": "Máy Tính & Laptop", "split": "dev", "intent_note": "Real laptops outrank bags/coolers/mice"}
+{"_id": "A06", "text": "chuột máy tính", "group": "A_head_category", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Computer mice"}
+{"_id": "A07", "text": "bàn phím cơ", "group": "A_head_category", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Mechanical keyboards"}
+{"_id": "A08", "text": "màn hình máy tính", "group": "A_head_category", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Computer monitors"}
+{"_id": "A09", "text": "tai nghe", "group": "A_head_category", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Real headphones/earbuds outrank cases/stands"}
+{"_id": "A10", "text": "loa bluetooth", "group": "A_head_category", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "dev", "intent_note": "Bluetooth speakers"}
+{"_id": "A11", "text": "tai nghe chụp tai", "group": "A_head_category", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Over-ear headphones"}
+{"_id": "A12", "text": "micro thu âm", "group": "A_head_category", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Microphones"}
+{"_id": "A13", "text": "áo sơ mi nam", "group": "A_head_category", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's dress/casual shirts"}
+{"_id": "A14", "text": "áo polo nam", "group": "A_head_category", "root_category": "Thời Trang Nam", "split": "dev", "intent_note": "Men's polo shirts"}
+{"_id": "A15", "text": "áo khoác nam", "group": "A_head_category", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's jackets"}
+{"_id": "A16", "text": "quần nam", "group": "A_head_category", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's pants/trousers"}
+{"_id": "A17", "text": "váy đầm nữ", "group": "A_head_category", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's dresses and skirts"}
+{"_id": "A18", "text": "túi xách nữ", "group": "A_head_category", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "Women's handbags and totes"}
+{"_id": "A19", "text": "quần jeans nữ", "group": "A_head_category", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's jeans"}
+{"_id": "A20", "text": "áo khoác nữ", "group": "A_head_category", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's jackets and cardigans"}
+{"_id": "A21", "text": "nồi chiên không dầu", "group": "A_head_category", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Air fryers"}
+{"_id": "A22", "text": "máy lọc không khí", "group": "A_head_category", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Air purifiers"}
+{"_id": "A23", "text": "robot hút bụi", "group": "A_head_category", "root_category": "Thiết Bị Gia Dụng", "split": "dev", "intent_note": "Robot vacuums"}
+{"_id": "A24", "text": "nồi cơm điện", "group": "A_head_category", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Rice cookers"}
+{"_id": "A25", "text": "bình giữ nhiệt", "group": "A_head_category", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Insulated flasks/tumblers"}
+{"_id": "A26", "text": "bộ ga giường", "group": "A_head_category", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Bedding sets"}
+{"_id": "A27", "text": "đèn bàn học", "group": "A_head_category", "root_category": "Nhà Cửa & Đời Sống", "split": "dev", "intent_note": "Study/desk lamps"}
+{"_id": "A28", "text": "chảo chống dính", "group": "A_head_category", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Non-stick frying pans"}
+{"_id": "A29", "text": "giày chạy bộ", "group": "A_head_category", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Running shoes outrank socks/belts"}
+{"_id": "A30", "text": "vợt cầu lông", "group": "A_head_category", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Badminton rackets"}
+{"_id": "A31", "text": "thảm tập yoga", "group": "A_head_category", "root_category": "Thể Thao & Dã Ngoại", "split": "dev", "intent_note": "Yoga mats"}
+{"_id": "A32", "text": "lều cắm trại", "group": "A_head_category", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Camping tents"}
+{"_id": "A33", "text": "kem chống nắng", "group": "A_head_category", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Sunscreens"}
+{"_id": "A34", "text": "sữa rửa mặt", "group": "A_head_category", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Facial cleansers"}
+{"_id": "A35", "text": "son môi", "group": "A_head_category", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Lipsticks and lip balms"}
+{"_id": "A36", "text": "nước tẩy trang", "group": "A_head_category", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "dev", "intent_note": "Micellar/makeup removers"}
+{"_id": "A37", "text": "sách kỹ năng sống", "group": "A_head_category", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Self-help and personal development books"}
+{"_id": "A38", "text": "sách kinh doanh tài chính", "group": "A_head_category", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Business and finance books"}
+{"_id": "A39", "text": "bút bi", "group": "A_head_category", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Ballpoint/gel pens"}
+{"_id": "A40", "text": "sổ tay", "group": "A_head_category", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Notebooks and journals"}
+{"_id": "B01", "text": "Điện thoại Samsung Galaxy A55", "group": "B_specific_model", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Samsung Galaxy A55 models"}
+{"_id": "B02", "text": "Samsung Galaxy S24 Ultra", "group": "B_specific_model", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Galaxy S24 Ultra/S24 series"}
+{"_id": "B03", "text": "Xiaomi Redmi Note 13", "group": "B_specific_model", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Redmi Note 13 series"}
+{"_id": "B04", "text": "Củ sạc nhanh Anker GaN", "group": "B_specific_model", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Anker GaN chargers"}
+{"_id": "B05", "text": "Pin dự phòng Baseus", "group": "B_specific_model", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Baseus power banks"}
+{"_id": "B06", "text": "MacBook Air M3", "group": "B_specific_model", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Apple MacBook Air M3"}
+{"_id": "B07", "text": "Laptop ASUS Vivobook", "group": "B_specific_model", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "ASUS Vivobook laptops"}
+{"_id": "B08", "text": "Laptop ASUS Zenbook OLED", "group": "B_specific_model", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "ASUS Zenbook laptops"}
+{"_id": "B09", "text": "Chuột Logitech MX Master 3S", "group": "B_specific_model", "root_category": "Máy Tính & Laptop", "split": "dev", "intent_note": "Logitech MX Master 3S mouse"}
+{"_id": "B10", "text": "Màn hình Dell UltraSharp", "group": "B_specific_model", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Dell UltraSharp monitors"}
+{"_id": "B11", "text": "Tai nghe Sony WH-1000XM5", "group": "B_specific_model", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Sony WH-1000XM5 headphones"}
+{"_id": "B12", "text": "Tai nghe Apple AirPods Pro 2", "group": "B_specific_model", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Apple AirPods Pro 2"}
+{"_id": "B13", "text": "Tai nghe JBL Tune 720BT", "group": "B_specific_model", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "dev", "intent_note": "JBL Tune 720BT"}
+{"_id": "B14", "text": "Loa Bluetooth JBL Flip 6", "group": "B_specific_model", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "JBL Flip 6 speaker"}
+{"_id": "B15", "text": "Loa Marshall Emberton", "group": "B_specific_model", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Marshall speakers"}
+{"_id": "B16", "text": "Áo thun nam Coolmate", "group": "B_specific_model", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Coolmate men's t-shirts"}
+{"_id": "B17", "text": "Áo sơ mi nam Routine", "group": "B_specific_model", "root_category": "Thời Trang Nam", "split": "dev", "intent_note": "Routine men's shirts"}
+{"_id": "B18", "text": "Áo khoác nam Uniqlo", "group": "B_specific_model", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Uniqlo men's jackets"}
+{"_id": "B19", "text": "Giày sneaker nam Adidas", "group": "B_specific_model", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Adidas men's sneakers"}
+{"_id": "B20", "text": "Quần jeans nam Routine", "group": "B_specific_model", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Routine men's jeans"}
+{"_id": "B21", "text": "Áo thun nữ Uniqlo AIRism", "group": "B_specific_model", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "Uniqlo AIRism women's tops"}
+{"_id": "B22", "text": "Đầm nữ Routine", "group": "B_specific_model", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Routine women's dresses"}
+{"_id": "B23", "text": "Áo khoác chống nắng nữ Uniqlo", "group": "B_specific_model", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Uniqlo UV protection jackets"}
+{"_id": "B24", "text": "Quần jeans nữ Uniqlo", "group": "B_specific_model", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Uniqlo women's jeans"}
+{"_id": "B25", "text": "Áo thun nữ Nike", "group": "B_specific_model", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "Nike women's t-shirts"}
+{"_id": "B26", "text": "Nồi chiên không dầu Philips", "group": "B_specific_model", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Philips air fryers"}
+{"_id": "B27", "text": "Máy lọc không khí Xiaomi", "group": "B_specific_model", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Xiaomi air purifiers"}
+{"_id": "B28", "text": "Robot hút bụi Xiaomi", "group": "B_specific_model", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Xiaomi robot vacuums"}
+{"_id": "B29", "text": "Ấm siêu tốc Philips", "group": "B_specific_model", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Philips electric kettles"}
+{"_id": "B30", "text": "Nồi cơm điện Sunhouse", "group": "B_specific_model", "root_category": "Thiết Bị Gia Dụng", "split": "dev", "intent_note": "Sunhouse rice cookers"}
+{"_id": "B31", "text": "Bình giữ nhiệt LocknLock", "group": "B_specific_model", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "LocknLock insulated bottles"}
+{"_id": "B32", "text": "Bộ nồi inox Elmich", "group": "B_specific_model", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Elmich cookware pots"}
+{"_id": "B33", "text": "Hộp thủy tinh LocknLock", "group": "B_specific_model", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "LocknLock glass containers"}
+{"_id": "B34", "text": "Đèn bàn học Philips", "group": "B_specific_model", "root_category": "Nhà Cửa & Đời Sống", "split": "dev", "intent_note": "Philips study lamps"}
+{"_id": "B35", "text": "Đèn bàn thông minh Xiaomi", "group": "B_specific_model", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Xiaomi smart desk lamps"}
+{"_id": "B36", "text": "Giày chạy bộ Nike Pegasus", "group": "B_specific_model", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Nike Pegasus running shoes"}
+{"_id": "B37", "text": "Giày chạy bộ Adidas Ultraboost", "group": "B_specific_model", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Adidas Ultraboost / Adidas running shoes"}
+{"_id": "B38", "text": "Giày chạy bộ ASICS", "group": "B_specific_model", "root_category": "Thể Thao & Dã Ngoại", "split": "dev", "intent_note": "ASICS running shoes"}
+{"_id": "B39", "text": "Vợt cầu lông Yonex Astrox", "group": "B_specific_model", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Yonex Astrox badminton rackets"}
+{"_id": "B40", "text": "Đồng hồ thể thao Xiaomi Smart Band 9 Pro", "group": "B_specific_model", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Xiaomi sports smartwatches"}
+{"_id": "B41", "text": "Kem chống nắng La Roche-Posay Anthelios", "group": "B_specific_model", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "La Roche-Posay Anthelios sunscreens"}
+{"_id": "B42", "text": "Sữa rửa mặt CeraVe", "group": "B_specific_model", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "dev", "intent_note": "CeraVe cleansers"}
+{"_id": "B43", "text": "Kem dưỡng La Roche-Posay Cicaplast B5", "group": "B_specific_model", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "La Roche-Posay Cicaplast B5"}
+{"_id": "B44", "text": "Nước dưỡng tóc tinh dầu bưởi Cocoon", "group": "B_specific_model", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Cocoon pomelo hair care"}
+{"_id": "B45", "text": "Sữa chống nắng bí đao Cocoon", "group": "B_specific_model", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Cocoon winter melon sunscreen"}
+{"_id": "B46", "text": "Sách Đắc Nhân Tâm", "group": "B_specific_model", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "How to Win Friends & Influence People"}
+{"_id": "B47", "text": "Sách Cha Giàu Cha Nghèo", "group": "B_specific_model", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Rich Dad Poor Dad"}
+{"_id": "B48", "text": "Sách Clean Code Robert Martin", "group": "B_specific_model", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Clean Code book"}
+{"_id": "B49", "text": "Sách Cây Cam Ngọt Của Tôi", "group": "B_specific_model", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "My Sweet Orange Tree novel"}
+{"_id": "B50", "text": "Bút Thiên Long", "group": "B_specific_model", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Thien Long pens"}
+{"_id": "C01", "text": "dien thoai samsung", "group": "C_unaccented_vn", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Samsung smartphones (unaccented)"}
+{"_id": "C02", "text": "dien thoai xiaomi", "group": "C_unaccented_vn", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Xiaomi smartphones (unaccented)"}
+{"_id": "C03", "text": "pin sac du phong", "group": "C_unaccented_vn", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Power banks (unaccented)"}
+{"_id": "C04", "text": "cu sac nhanh anker", "group": "C_unaccented_vn", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Anker fast chargers (unaccented)"}
+{"_id": "C05", "text": "kinh cuong luc dien thoai", "group": "C_unaccented_vn", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Screen protectors (unaccented)"}
+{"_id": "C06", "text": "laptop van phong", "group": "C_unaccented_vn", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Office laptops (unaccented)"}
+{"_id": "C07", "text": "chuot khong day logitech", "group": "C_unaccented_vn", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Wireless Logitech mice (unaccented)"}
+{"_id": "C08", "text": "ban phim co khong day", "group": "C_unaccented_vn", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Wireless mechanical keyboards (unaccented)"}
+{"_id": "C09", "text": "o cung ssd nvme", "group": "C_unaccented_vn", "root_category": "Máy Tính & Laptop", "split": "dev", "intent_note": "NVMe SSD storage (unaccented)"}
+{"_id": "C10", "text": "tui chong soc laptop", "group": "C_unaccented_vn", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Laptop sleeves/bags (unaccented)"}
+{"_id": "C11", "text": "tai nghe chong on sony", "group": "C_unaccented_vn", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Sony ANC headphones/earbuds (unaccented)"}
+{"_id": "C12", "text": "tai nghe khong day bluetooth", "group": "C_unaccented_vn", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Wireless Bluetooth earbuds/headphones"}
+{"_id": "C13", "text": "loa bluetooth chong nuoc", "group": "C_unaccented_vn", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "dev", "intent_note": "Waterproof Bluetooth speakers"}
+{"_id": "C14", "text": "tai nghe gaming", "group": "C_unaccented_vn", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Gaming headsets"}
+{"_id": "C15", "text": "hop dung tai nghe", "group": "C_unaccented_vn", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Headphone carrying cases"}
+{"_id": "C16", "text": "ao so mi nam cong so", "group": "C_unaccented_vn", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's office shirts (unaccented)"}
+{"_id": "C17", "text": "quan kaki nam", "group": "C_unaccented_vn", "root_category": "Thời Trang Nam", "split": "dev", "intent_note": "Men's khaki pants (unaccented)"}
+{"_id": "C18", "text": "ao khoac gio nam", "group": "C_unaccented_vn", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's windbreakers/jackets (unaccented)"}
+{"_id": "C19", "text": "giay sneaker nam", "group": "C_unaccented_vn", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's sneakers (unaccented)"}
+{"_id": "C20", "text": "that lung da nam", "group": "C_unaccented_vn", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's leather belts (unaccented)"}
+{"_id": "C21", "text": "ao khoac chong nang nu", "group": "C_unaccented_vn", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "Women's sun-protective jackets (unaccented)"}
+{"_id": "C22", "text": "chan vay nu", "group": "C_unaccented_vn", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's skirts (unaccented)"}
+{"_id": "C23", "text": "quan ong rong nu", "group": "C_unaccented_vn", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's wide-leg pants (unaccented)"}
+{"_id": "C24", "text": "ao so mi nu cong so", "group": "C_unaccented_vn", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's office blouses/shirts (unaccented)"}
+{"_id": "C25", "text": "tui deo cheo nu", "group": "C_unaccented_vn", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "Women's crossbody bags (unaccented)"}
+{"_id": "C26", "text": "noi chien khong dau", "group": "C_unaccented_vn", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Air fryers (unaccented)"}
+{"_id": "C27", "text": "may hut bui cam tay", "group": "C_unaccented_vn", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Handheld/cordless vacuums (unaccented)"}
+{"_id": "C28", "text": "am dun sieu toc", "group": "C_unaccented_vn", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Electric kettles (unaccented)"}
+{"_id": "C29", "text": "may xay sinh to", "group": "C_unaccented_vn", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Blenders (unaccented)"}
+{"_id": "C30", "text": "ban ui hoi nuoc", "group": "C_unaccented_vn", "root_category": "Thiết Bị Gia Dụng", "split": "dev", "intent_note": "Steam irons (unaccented)"}
+{"_id": "C31", "text": "binh giu nhiet locknlock", "group": "C_unaccented_vn", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "LocknLock thermos (unaccented)"}
+{"_id": "C32", "text": "bo noi inox bep tu", "group": "C_unaccented_vn", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Induction stainless pot sets (unaccented)"}
+{"_id": "C33", "text": "den ban chong can", "group": "C_unaccented_vn", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Anti-myopia desk lamps (unaccented)"}
+{"_id": "C34", "text": "ghe cong thai hoc", "group": "C_unaccented_vn", "root_category": "Nhà Cửa & Đời Sống", "split": "dev", "intent_note": "Ergonomic office chairs (unaccented)"}
+{"_id": "C35", "text": "hop com giu nhiet", "group": "C_unaccented_vn", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Insulated lunch boxes (unaccented)"}
+{"_id": "C36", "text": "giay chay bo", "group": "C_unaccented_vn", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Running shoes (unaccented)"}
+{"_id": "C37", "text": "vot cau long yonex", "group": "C_unaccented_vn", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Yonex badminton rackets (unaccented)"}
+{"_id": "C38", "text": "tham yoga chong truot", "group": "C_unaccented_vn", "root_category": "Thể Thao & Dã Ngoại", "split": "dev", "intent_note": "Non-slip yoga mats (unaccented)"}
+{"_id": "C39", "text": "con lan tap bung", "group": "C_unaccented_vn", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Ab rollers (unaccented)"}
+{"_id": "C40", "text": "tat chay bo nike", "group": "C_unaccented_vn", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Nike running socks (unaccented)"}
+{"_id": "C41", "text": "kem chong nang da nhay cam", "group": "C_unaccented_vn", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Sunscreen for sensitive skin (unaccented)"}
+{"_id": "C42", "text": "sua rua mat cho da dau", "group": "C_unaccented_vn", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "dev", "intent_note": "Cleanser for oily skin (unaccented)"}
+{"_id": "C43", "text": "kem duong am phuc hoi da", "group": "C_unaccented_vn", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Restorative moisturizers (unaccented)"}
+{"_id": "C44", "text": "dau goi buoi cocoon", "group": "C_unaccented_vn", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Cocoon pomelo shampoo (unaccented)"}
+{"_id": "C45", "text": "son duong moi", "group": "C_unaccented_vn", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Lip balms (unaccented)"}
+{"_id": "C46", "text": "sach tam ly hoc", "group": "C_unaccented_vn", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Psychology & self-help books (unaccented)"}
+{"_id": "C47", "text": "sach lap trinh python", "group": "C_unaccented_vn", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Programming & Python books (unaccented)"}
+{"_id": "C48", "text": "giay in a4 80gsm", "group": "C_unaccented_vn", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "A4 80gsm printer paper (unaccented)"}
+{"_id": "C49", "text": "may tinh khoa hoc hoc sinh", "group": "C_unaccented_vn", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Scientific calculators (unaccented)"}
+{"_id": "C50", "text": "but chi bam ky thuat", "group": "C_unaccented_vn", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Mechanical pencils (unaccented)"}
+{"_id": "D01", "text": "samsng galaxy", "group": "D_typo_shorthand", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Typo: Samsung Galaxy smartphones"}
+{"_id": "D02", "text": "ip 15 pro", "group": "D_typo_shorthand", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Shorthand: iPhone 15 / Apple phones"}
+{"_id": "D03", "text": "xiami redmi note", "group": "D_typo_shorthand", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Typo: Xiaomi Redmi smartphones"}
+{"_id": "D04", "text": "sac du phng anker", "group": "D_typo_shorthand", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Typo: Anker power bank"}
+{"_id": "D05", "text": "op lung chong soc iphon", "group": "D_typo_shorthand", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Typo: iPhone shockproof case"}
+{"_id": "D06", "text": "laptpo asus", "group": "D_typo_shorthand", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Typo: ASUS laptop"}
+{"_id": "D07", "text": "macbok air", "group": "D_typo_shorthand", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Typo: MacBook Air"}
+{"_id": "D08", "text": "chuot logitec", "group": "D_typo_shorthand", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Typo: Logitech mouse"}
+{"_id": "D09", "text": "ban phm co logitech", "group": "D_typo_shorthand", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Typo: Logitech mechanical keyboard"}
+{"_id": "D10", "text": "man hnh dell ips", "group": "D_typo_shorthand", "root_category": "Máy Tính & Laptop", "split": "dev", "intent_note": "Typo: Dell IPS monitor"}
+{"_id": "D11", "text": "tai nghe chong on soni", "group": "D_typo_shorthand", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Typo: Sony ANC headphones"}
+{"_id": "D12", "text": "airpod pro", "group": "D_typo_shorthand", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Typo: AirPods Pro"}
+{"_id": "D13", "text": "loa blutooth jbl", "group": "D_typo_shorthand", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Typo: JBL Bluetooth speaker"}
+{"_id": "D14", "text": "tai nge bluetooth chup tai", "group": "D_typo_shorthand", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "dev", "intent_note": "Typo: Bluetooth over-ear headphones"}
+{"_id": "D15", "text": "loa mashall", "group": "D_typo_shorthand", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Typo: Marshall speaker"}
+{"_id": "D16", "text": "ao thun colmate", "group": "D_typo_shorthand", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Typo: Coolmate men's shirt"}
+{"_id": "D17", "text": "ao somi nam unqlo", "group": "D_typo_shorthand", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Typo: Uniqlo men's shirt"}
+{"_id": "D18", "text": "giay snaker nam adids", "group": "D_typo_shorthand", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Typo: Adidas men's sneakers"}
+{"_id": "D19", "text": "quan jean nam routin", "group": "D_typo_shorthand", "root_category": "Thời Trang Nam", "split": "dev", "intent_note": "Typo: Routine men's jeans"}
+{"_id": "D20", "text": "ao khoac uniqlo nu", "group": "D_typo_shorthand", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Mixed order: Uniqlo women's jacket"}
+{"_id": "D21", "text": "vay dam nu routin", "group": "D_typo_shorthand", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Typo: Routine women's dress"}
+{"_id": "D22", "text": "ao thun nu arism", "group": "D_typo_shorthand", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Typo: Uniqlo AIRism top"}
+{"_id": "D23", "text": "tui xach canvas nu", "group": "D_typo_shorthand", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "English-VN mix: women's canvas tote/bag"}
+{"_id": "D24", "text": "noi chien khong dau philip", "group": "D_typo_shorthand", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Typo: Philips air fryer"}
+{"_id": "D25", "text": "may loc khong khi xiaom", "group": "D_typo_shorthand", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Typo: Xiaomi air purifier"}
+{"_id": "D26", "text": "robot hut bui xiami", "group": "D_typo_shorthand", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Typo: Xiaomi robot vacuum"}
+{"_id": "D27", "text": "noi com dien sunhous", "group": "D_typo_shorthand", "root_category": "Thiết Bị Gia Dụng", "split": "dev", "intent_note": "Typo: Sunhouse rice cooker"}
+{"_id": "D28", "text": "am sieu toc locknloc", "group": "D_typo_shorthand", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Typo: LocknLock kettle"}
+{"_id": "D29", "text": "binh giu nhiet locknloc", "group": "D_typo_shorthand", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Typo: LocknLock insulated bottle"}
+{"_id": "D30", "text": "bo noi elmch", "group": "D_typo_shorthand", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Typo: Elmich pots"}
+{"_id": "D31", "text": "den ban philip", "group": "D_typo_shorthand", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Typo: Philips desk lamp"}
+{"_id": "D32", "text": "ghe ergonomic van phong", "group": "D_typo_shorthand", "root_category": "Nhà Cửa & Đời Sống", "split": "dev", "intent_note": "English-VN mix: ergonomic office chair"}
+{"_id": "D33", "text": "giay chay bo adids", "group": "D_typo_shorthand", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Typo: Adidas running shoes"}
+{"_id": "D34", "text": "giay nike pegasu", "group": "D_typo_shorthand", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Typo: Nike Pegasus"}
+{"_id": "D35", "text": "vot cau long yonx", "group": "D_typo_shorthand", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Typo: Yonex badminton racket"}
+{"_id": "D36", "text": "giay asic chay bo", "group": "D_typo_shorthand", "root_category": "Thể Thao & Dã Ngoại", "split": "dev", "intent_note": "Typo: ASICS running shoes"}
+{"_id": "D37", "text": "tham yga tpe", "group": "D_typo_shorthand", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Typo: TPE yoga mat"}
+{"_id": "D38", "text": "kcn la roche posay", "group": "D_typo_shorthand", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Shorthand kcn: La Roche-Posay sunscreen"}
+{"_id": "D39", "text": "srm cerave", "group": "D_typo_shorthand", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Shorthand srm: CeraVe facial cleanser"}
+{"_id": "D40", "text": "kcn cocoon bi dao", "group": "D_typo_shorthand", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Shorthand kcn: Cocoon winter melon sunscreen"}
+{"_id": "D41", "text": "kem duong b5 laroche", "group": "D_typo_shorthand", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "dev", "intent_note": "Typo: La Roche-Posay B5 cream"}
+{"_id": "D42", "text": "sach dac nhan tm", "group": "D_typo_shorthand", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Typo: Đắc Nhân Tâm"}
+{"_id": "D43", "text": "sach atomic habit", "group": "D_typo_shorthand", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Typo/EN: Atomic Habits"}
+{"_id": "D44", "text": "but thien lng", "group": "D_typo_shorthand", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Typo: Thiên Long pens"}
+{"_id": "D45", "text": "giay note sticky", "group": "D_typo_shorthand", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Mixed EN-VN: sticky notes"}
+{"_id": "E01", "text": "phụ kiện giữ năng lượng dự phòng cho điện thoại khi đi du lịch", "group": "E_semantic_intent", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Portable power banks for travel"}
+{"_id": "E02", "text": "đồ bảo vệ màn hình điện thoại tránh trầy xước và vỡ kính", "group": "E_semantic_intent", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Tempered glass screen protectors"}
+{"_id": "E03", "text": "thiết bị sạc điện thoại không cần cắm dây tiện để bàn", "group": "E_semantic_intent", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Wireless / MagSafe chargers"}
+{"_id": "E04", "text": "đồ kẹp giữ điện thoại xem bản đồ trên xe hơi", "group": "E_semantic_intent", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Car phone mounts/holders"}
+{"_id": "E05", "text": "máy di động chụp ảnh đẹp màn hình mượt pin bền dùng hằng ngày", "group": "E_semantic_intent", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Everyday smartphones with good camera & battery"}
+{"_id": "E06", "text": "máy tính xách tay cho sinh viên học tập và làm văn phòng", "group": "E_semantic_intent", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Student & office laptops"}
+{"_id": "E07", "text": "thiết bị mở rộng thêm nhiều cổng cắm cho laptop mỏng nhẹ", "group": "E_semantic_intent", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "USB-C hubs & multiport adapters"}
+{"_id": "E08", "text": "phụ kiện giảm tiếng ồn khi bấm chuột trong văn phòng yên tĩnh", "group": "E_semantic_intent", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Silent office mice"}
+{"_id": "E09", "text": "linh kiện nâng cấp tốc độ khởi động và lưu trữ cho máy tính", "group": "E_semantic_intent", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "SSD storage & RAM upgrades"}
+{"_id": "E10", "text": "phụ kiện kê cao máy tính xách tay cho đỡ mỏi cổ khi làm việc", "group": "E_semantic_intent", "root_category": "Máy Tính & Laptop", "split": "dev", "intent_note": "Laptop stands and coolers"}
+{"_id": "E11", "text": "thiết bị nghe gọi họp trực tuyến văn phòng rõ tiếng", "group": "E_semantic_intent", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Headsets/earbuds/mics for online meetings"}
+{"_id": "E12", "text": "thiết bị phát nhạc di động mang đi dã ngoại ngoài trời bền bỉ", "group": "E_semantic_intent", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Portable outdoor speakers"}
+{"_id": "E13", "text": "thiết bị nghe nhạc cách âm tốt khi đi máy bay hoặc nơi ồn ào", "group": "E_semantic_intent", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "ANC headphones/earbuds for travel"}
+{"_id": "E14", "text": "dụng cụ thu giọng nói rõ nét để làm podcast hoặc dạy học online", "group": "E_semantic_intent", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "dev", "intent_note": "Recording microphones"}
+{"_id": "E15", "text": "đồ cất giữ chống va đập cho tai nghe khi bỏ vào balo", "group": "E_semantic_intent", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Protective cases for headphones"}
+{"_id": "E16", "text": "trang phục mặc đi làm lịch sự ít nhăn cho phái mạnh", "group": "E_semantic_intent", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Formal wrinkle-resistant men's shirts/trousers"}
+{"_id": "E17", "text": "quần áo mặc thoáng mát thấm hút mồ hôi cho nam mùa hè", "group": "E_semantic_intent", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Breathable summer men's t-shirts/polos"}
+{"_id": "E18", "text": "áo giữ ấm nhẹ nhàng mặc trời lạnh cho nam giới", "group": "E_semantic_intent", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Warm men's jackets/sweaters"}
+{"_id": "E19", "text": "giày đi làm đi học hằng ngày êm chân dễ phối đồ cho nam", "group": "E_semantic_intent", "root_category": "Thời Trang Nam", "split": "dev", "intent_note": "Everyday versatile men's sneakers/shoes"}
+{"_id": "E20", "text": "phụ kiện cất tiền và thẻ gọn gàng bỏ túi quần cho nam", "group": "E_semantic_intent", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's wallets/clutches"}
+{"_id": "E21", "text": "trang phục đi tiệc hoặc đi làm thanh lịch dịu dàng cho nữ", "group": "E_semantic_intent", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Elegant women's dresses"}
+{"_id": "E22", "text": "áo mặc ngoài che nắng cản tia cực tím cho nữ đi đường", "group": "E_semantic_intent", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "UV-protective outerwear for women"}
+{"_id": "E23", "text": "áo mặc cơ bản thoáng nhẹ dễ phối hằng ngày cho nữ", "group": "E_semantic_intent", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "Everyday basic women's tops"}
+{"_id": "E24", "text": "quần mặc tôn dáng thoải mái cho nữ đi làm văn phòng", "group": "E_semantic_intent", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Comfortable office pants for women"}
+{"_id": "E25", "text": "phụ kiện đựng đồ cá nhân nhỏ gọn khi dạo phố cho nữ", "group": "E_semantic_intent", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's everyday bags/totes"}
+{"_id": "E26", "text": "dụng cụ nấu ăn ít dầu mỡ tốt cho sức khỏe gia đình", "group": "E_semantic_intent", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Air fryers (healthy low-oil cooking)"}
+{"_id": "E27", "text": "giải pháp quét dọn và lau sàn nhà tự động cho căn hộ", "group": "E_semantic_intent", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Robot vacuum & mop cleaners"}
+{"_id": "E28", "text": "thiết bị giúp lọc bụi mịn và làm sạch không khí phòng ngủ", "group": "E_semantic_intent", "root_category": "Thiết Bị Gia Dụng", "split": "dev", "intent_note": "Air purifiers for fine dust"}
+{"_id": "E29", "text": "máy đun nước sôi nhanh pha trà cà phê buổi sáng", "group": "E_semantic_intent", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Fast electric kettles"}
+{"_id": "E30", "text": "thiết bị làm phẳng quần áo nhanh gọn không cần cầu là", "group": "E_semantic_intent", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Garment steamers & steam irons"}
+{"_id": "E31", "text": "đồ giữ nước nóng lạnh mang theo đi làm mỗi ngày", "group": "E_semantic_intent", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Insulated flasks & tumblers"}
+{"_id": "E32", "text": "đèn chiếu sáng bàn học bảo vệ mắt chống cận thị", "group": "E_semantic_intent", "root_category": "Nhà Cửa & Đời Sống", "split": "dev", "intent_note": "Eye-care study desk lamps"}
+{"_id": "E33", "text": "ghế ngồi làm việc lâu hỗ trợ cột sống đỡ đau lưng", "group": "E_semantic_intent", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Ergonomic office chairs"}
+{"_id": "E34", "text": "hộp mang cơm trưa văn phòng giữ ấm sạch sẽ", "group": "E_semantic_intent", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Office lunch boxes & glass food containers"}
+{"_id": "E35", "text": "đồ ngủ trải giường thoáng mát mềm mịn cho phòng ngủ", "group": "E_semantic_intent", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Soft breathable bedding sets/pillows"}
+{"_id": "E36", "text": "dụng cụ tập thể dục rèn cơ bụng săn chắc tại nhà", "group": "E_semantic_intent", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Home ab workout & fitness gear"}
+{"_id": "E37", "text": "đồ bảo hộ và phụ kiện hỗ trợ chạy bộ đường dài không phồng chân", "group": "E_semantic_intent", "root_category": "Thể Thao & Dã Ngoại", "split": "dev", "intent_note": "Running socks/belts/compression accessories"}
+{"_id": "E38", "text": "đôi giày êm ái giảm chấn cho người tập chạy đường dài", "group": "E_semantic_intent", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Cushioned running shoes"}
+{"_id": "E39", "text": "đồ dùng dã ngoại gấp gọn mang theo khi đi cắm trại cuối tuần", "group": "E_semantic_intent", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Foldable camping outdoor gear"}
+{"_id": "E40", "text": "dụng cụ đánh cầu lông dễ điều khiển cho người chơi phong trào", "group": "E_semantic_intent", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Badminton rackets & gear"}
+{"_id": "E41", "text": "mỹ phẩm bảo vệ da khỏi tia cực tím ánh nắng mặt trời", "group": "E_semantic_intent", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "dev", "intent_note": "Sunscreen UV protection"}
+{"_id": "E42", "text": "sản phẩm làm sạch bụi bẩn và dầu thừa trên da mặt cuối ngày", "group": "E_semantic_intent", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Facial cleansers & makeup removers"}
+{"_id": "E43", "text": "sản phẩm chăm sóc giúp giảm gãy rụng và kích thích mọc tóc", "group": "E_semantic_intent", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Anti-hair-loss hair care"}
+{"_id": "E44", "text": "sản phẩm cấp ẩm làm dịu phục hồi hàng rào bảo vệ da khô yếu", "group": "E_semantic_intent", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Barrier-repair moisturizing creams/serums"}
+{"_id": "E45", "text": "đồ dưỡng giúp môi mềm mịn không bị khô nứt nẻ", "group": "E_semantic_intent", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Moisturizing lip balms"}
+{"_id": "E46", "text": "sách hay giúp học cách quản lý tiền bạc và đầu tư cá nhân", "group": "E_semantic_intent", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Personal finance & investing books"}
+{"_id": "E47", "text": "sách phát triển bản thân xây dựng thói quen tốt và giao tiếp khéo", "group": "E_semantic_intent", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Habit-building & communication self-help books"}
+{"_id": "E48", "text": "tài liệu đọc nâng cao kỹ năng viết mã sạch và thiết kế phần mềm", "group": "E_semantic_intent", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Software engineering & programming books"}
+{"_id": "E49", "text": "đồ dùng học vẽ tranh màu nước và phác thảo cho học sinh", "group": "E_semantic_intent", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Drawing sketchbook & watercolor supplies"}
+{"_id": "E50", "text": "dụng cụ giữ mở trang sách rảnh tay ghi chép tránh mỏi cổ", "group": "E_semantic_intent", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Book stands & desk reading holders"}
+{"_id": "F01", "text": "ốp lưng chống sốc cho điện thoại Samsung", "group": "F_constraint_esci", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "ESCI: Samsung phone cases = 3, other cases = 2, Samsung phones = 1"}
+{"_id": "F02", "text": "điện thoại 5G bộ nhớ 256GB", "group": "F_constraint_esci", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "Smartphones with 5G and 256GB"}
+{"_id": "F03", "text": "củ sạc nhanh GaN cổng USB-C", "group": "F_constraint_esci", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "GaN USB-C fast chargers"}
+{"_id": "F04", "text": "pin dự phòng dung lượng lớn 20000mAh", "group": "F_constraint_esci", "root_category": "Điện Thoại & Phụ Kiện", "split": "test", "intent_note": "20000mAh power banks"}
+{"_id": "F05", "text": "máy tính bảng học tập kèm bút hoặc màn hình lớn", "group": "F_constraint_esci", "root_category": "Điện Thoại & Phụ Kiện", "split": "dev", "intent_note": "Tablets (iPad/Galaxy Tab)"}
+{"_id": "F06", "text": "túi chống sốc đựng laptop 14 inch", "group": "F_constraint_esci", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "ESCI: laptop sleeves/bags = 3, stands = 2, laptops = 1"}
+{"_id": "F07", "text": "laptop 16GB RAM ổ cứng 512GB SSD", "group": "F_constraint_esci", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Laptops with 16GB RAM and 512GB SSD"}
+{"_id": "F08", "text": "màn hình 27 inch tấm nền IPS", "group": "F_constraint_esci", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "27-inch IPS monitors"}
+{"_id": "F09", "text": "chuột không dây nhỏ gọn kết nối đa thiết bị", "group": "F_constraint_esci", "root_category": "Máy Tính & Laptop", "split": "test", "intent_note": "Compact multi-device wireless mice"}
+{"_id": "F10", "text": "hub chuyển đổi USB-C xuất hình HDMI 4K", "group": "F_constraint_esci", "root_category": "Máy Tính & Laptop", "split": "dev", "intent_note": "USB-C to HDMI 4K hubs"}
+{"_id": "F11", "text": "hộp đựng chống sốc cho tai nghe chụp tai", "group": "F_constraint_esci", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "ESCI: headphone cases = 3, other audio acc = 2, headphones = 1"}
+{"_id": "F12", "text": "tai nghe chụp tai chống ồn chủ động", "group": "F_constraint_esci", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "Over-ear ANC headphones (not earbuds/cases)"}
+{"_id": "F13", "text": "tai nghe nhét tai true wireless chống ồn", "group": "F_constraint_esci", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "In-ear TWS ANC earbuds"}
+{"_id": "F14", "text": "loa Bluetooth chống nước bụi chuẩn IP67", "group": "F_constraint_esci", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "dev", "intent_note": "IP67 waterproof Bluetooth speakers"}
+{"_id": "F15", "text": "ốp silicone bảo vệ hộp sạc tai nghe", "group": "F_constraint_esci", "root_category": "Điện Tử & Thiết Bị Âm Thanh", "split": "test", "intent_note": "ESCI: earbud charging case covers"}
+{"_id": "F16", "text": "áo khoác phao lông vũ siêu nhẹ nam", "group": "F_constraint_esci", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's ultralight down jackets"}
+{"_id": "F17", "text": "áo thun nam cotton thoáng mát", "group": "F_constraint_esci", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's cotton breathable t-shirts"}
+{"_id": "F18", "text": "quần jogger nam co giãn thoải mái", "group": "F_constraint_esci", "root_category": "Thời Trang Nam", "split": "test", "intent_note": "Men's jogger pants"}
+{"_id": "F19", "text": "giày sneaker nam trắng dễ phối đồ", "group": "F_constraint_esci", "root_category": "Thời Trang Nam", "split": "dev", "intent_note": "White men's sneakers"}
+{"_id": "F20", "text": "quần jeans nữ ống rộng cạp cao", "group": "F_constraint_esci", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's high-waist wide-leg jeans"}
+{"_id": "F21", "text": "áo len cardigan nữ chống tia UV", "group": "F_constraint_esci", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's UV protection cardigan"}
+{"_id": "F22", "text": "đầm midi nữ dáng chữ A thanh lịch", "group": "F_constraint_esci", "root_category": "Thời Trang Nữ", "split": "test", "intent_note": "Women's A-line midi dresses"}
+{"_id": "F23", "text": "quần legging nữ co giãn 4 chiều", "group": "F_constraint_esci", "root_category": "Thời Trang Nữ", "split": "dev", "intent_note": "4-way stretch women's leggings"}
+{"_id": "F24", "text": "nồi chiên không dầu dung tích lớn trên 5 lít", "group": "F_constraint_esci", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Large capacity air fryers (>=5L)"}
+{"_id": "F25", "text": "robot hút bụi lực hút mạnh có trạm tự giặt giẻ", "group": "F_constraint_esci", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "High-suction robot vacuums with mop/station"}
+{"_id": "F26", "text": "máy lọc không khí cho phòng lớn trên 40m2", "group": "F_constraint_esci", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "Large-room air purifiers"}
+{"_id": "F27", "text": "ấm đun siêu tốc inox dung tích 1.7 lít", "group": "F_constraint_esci", "root_category": "Thiết Bị Gia Dụng", "split": "dev", "intent_note": "1.7L stainless electric kettles"}
+{"_id": "F28", "text": "nồi cơm điện tử lòng nồi chống dính 1.8 lít", "group": "F_constraint_esci", "root_category": "Thiết Bị Gia Dụng", "split": "test", "intent_note": "1.8L digital rice cookers"}
+{"_id": "F29", "text": "bình giữ nhiệt inox 304 dung tích khoảng 500ml", "group": "F_constraint_esci", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Inox 304 insulated bottles (~475-550ml)"}
+{"_id": "F30", "text": "bộ ga giường cotton hoặc tencel 4 món thoáng mát", "group": "F_constraint_esci", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "4-piece cotton/tencel bedding sets"}
+{"_id": "F31", "text": "bộ hộp thủy tinh chịu nhiệt đựng thực phẩm", "group": "F_constraint_esci", "root_category": "Nhà Cửa & Đời Sống", "split": "test", "intent_note": "Heat-resistant glass food containers"}
+{"_id": "F32", "text": "kệ sách gỗ khung sắt nhiều tầng", "group": "F_constraint_esci", "root_category": "Nhà Cửa & Đời Sống", "split": "dev", "intent_note": "Multi-tier wooden/iron bookshelves"}
+{"_id": "F33", "text": "tất chạy bộ chống phồng rộp chân", "group": "F_constraint_esci", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "ESCI: anti-blister running socks = 3, other acc = 2, shoes = 1"}
+{"_id": "F34", "text": "giày chạy bộ nữ đệm êm thoáng khí", "group": "F_constraint_esci", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "Women's cushioned breathable running shoes"}
+{"_id": "F35", "text": "thảm tập yoga TPE 2 lớp chống trượt dày 6mm", "group": "F_constraint_esci", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "TPE 6mm non-slip yoga mats"}
+{"_id": "F36", "text": "balo chạy bộ kèm túi nước nhẹ", "group": "F_constraint_esci", "root_category": "Thể Thao & Dã Ngoại", "split": "dev", "intent_note": "Hydration running vests/packs"}
+{"_id": "F37", "text": "vợt cầu lông dễ đánh công thủ toàn diện", "group": "F_constraint_esci", "root_category": "Thể Thao & Dã Ngoại", "split": "test", "intent_note": "All-round badminton rackets"}
+{"_id": "F38", "text": "sữa rửa mặt tạo bọt cho da dầu mụn", "group": "F_constraint_esci", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Foaming cleansers for oily/acne-prone skin"}
+{"_id": "F39", "text": "kem chống nắng SPF50+ kiềm dầu phổ rộng", "group": "F_constraint_esci", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "SPF50+ oil-control broad-spectrum sunscreens"}
+{"_id": "F40", "text": "kem dưỡng ẩm cho da khô phục hồi da", "group": "F_constraint_esci", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "test", "intent_note": "Moisturizers for dry/damaged skin"}
+{"_id": "F41", "text": "dầu gội không sulfate thiên nhiên giảm rụng tóc", "group": "F_constraint_esci", "root_category": "Mỹ Phẩm & Sắc Đẹp", "split": "dev", "intent_note": "Sulfate-free anti-hair-loss shampoos"}
+{"_id": "F42", "text": "sổ vẽ sketchbook khổ A4 giấy dày 160gsm", "group": "F_constraint_esci", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "A4 thick-paper sketchbooks"}
+{"_id": "F43", "text": "bút máy luyện chữ đẹp ngòi êm cho học sinh", "group": "F_constraint_esci", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "Fountain pens for handwriting practice"}
+{"_id": "F44", "text": "giấy in văn phòng khổ A4 định lượng 80gsm", "group": "F_constraint_esci", "root_category": "Sách & Văn Phòng Phẩm", "split": "test", "intent_note": "A4 80gsm office printer paper"}
+{"_id": "F45", "text": "bộ màu nước hạng học sinh kèm cọ vẽ", "group": "F_constraint_esci", "root_category": "Sách & Văn Phòng Phẩm", "split": "dev", "intent_note": "Student watercolor paint sets"}

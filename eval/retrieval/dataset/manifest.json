@@ -1,0 +1,99 @@
+{
+  "dataset_name": "naoh-ir-vn-v1",
+  "format": "BEIR (corpus.jsonl, queries.jsonl, qrels/{dev,test}.tsv)",
+  "relevance_scale": {
+    "3": "Exact (E) - matches core product type and all explicit query constraints",
+    "2": "Substitute (S) - functional substitute within same/adjacent product class",
+    "1": "Complement (C) - accessory or complementary item for the queried product",
+    "0": "Irrelevant (I) - omitted from qrels TSV per BEIR convention"
+  },
+  "corpus": {
+    "total_products": 1218,
+    "source_seeds": [
+      "03-init_mock.sql",
+      "05-init-recommendation-data.sql",
+      "06-seed-demo-catalog.sql",
+      "08-seed-expanded-catalog.sql"
+    ],
+    "by_root_category": {
+      "Máy Tính & Laptop": 138,
+      "Mỹ Phẩm & Sắc Đẹp": 114,
+      "Nhà Cửa & Đời Sống": 114,
+      "Sách & Văn Phòng Phẩm": 101,
+      "Thiết Bị Gia Dụng": 114,
+      "Thể Thao & Dã Ngoại": 138,
+      "Thời Trang Nam": 114,
+      "Thời Trang Nữ": 108,
+      "Điện Thoại & Phụ Kiện": 138,
+      "Điện Tử & Thiết Bị Âm Thanh": 139
+    },
+    "sha256": "1569101dae934ec3e3a82629dd6aeadd5f4b28cfffc6efaa9595715b04836f6c"
+  },
+  "queries": {
+    "total_queries": 280,
+    "splits": {
+      "dev": 70,
+      "test": 210
+    },
+    "by_group": {
+      "A_head_category": {
+        "dev": 10,
+        "test": 30,
+        "total": 40
+      },
+      "B_specific_model": {
+        "dev": 13,
+        "test": 37,
+        "total": 50
+      },
+      "C_unaccented_vn": {
+        "dev": 13,
+        "test": 37,
+        "total": 50
+      },
+      "D_typo_shorthand": {
+        "dev": 11,
+        "test": 34,
+        "total": 45
+      },
+      "E_semantic_intent": {
+        "dev": 12,
+        "test": 38,
+        "total": 50
+      },
+      "F_constraint_esci": {
+        "dev": 11,
+        "test": 34,
+        "total": 45
+      }
+    },
+    "by_root_category": {
+      "Máy Tính & Laptop": 29,
+      "Mỹ Phẩm & Sắc Đẹp": 27,
+      "Nhà Cửa & Đời Sống": 27,
+      "Sách & Văn Phòng Phẩm": 27,
+      "Thiết Bị Gia Dụng": 29,
+      "Thể Thao & Dã Ngoại": 29,
+      "Thời Trang Nam": 27,
+      "Thời Trang Nữ": 27,
+      "Điện Thoại & Phụ Kiện": 29,
+      "Điện Tử & Thiết Bị Âm Thanh": 29
+    },
+    "sha256": "b0ccf791b67bfd7e1a42836787af3e7cd3100e46819d622ce8bbaf0348ff282e"
+  },
+  "qrels": {
+    "dev_pairs": 2701,
+    "test_pairs": 7550,
+    "total_positive_pairs": 10251,
+    "grade_distribution": {
+      "1": 2776,
+      "2": 4924,
+      "3": 2551
+    },
+    "exact_per_query_min": 1,
+    "exact_per_query_median": 5,
+    "exact_per_query_max": 71,
+    "dev_sha256": "36b902e30cb80dcf35be29201658c13b760fc8ecbcda2c9fd279de3e8d070f7d",
+    "test_sha256": "4b4a19a1b9814840b7466d2d28d1d81b6f0c587d2c7cbc1846e3be171483edd2"
+  }
+}

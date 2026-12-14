@@ -6,10 +6,12 @@ import asyncio
 import json
 import logging
 import re
+import time
 from typing import Any
 
 from app.domain.chat import ConversationState
 from app.infrastructure.llm_gateway import LLMGateway, LLMGatewayError
+from app.infrastructure.telemetry import TurnTrace
 
 logger = logging.getLogger(__name__)
 
@@ -19,9 +21,7 @@ _DISTILLABLE_TOOLS = frozenset({
     "get_my_orders", "get_seller_product_detail", "get_admin_product_detail",
     "get_admin_orders", "get_admin_audit_logs", "get_admin_ai_turns",
 })
-_NARRATIVE_PRIORITY_TOOLS = frozenset({
-    "get_product_detail", "get_product_reviews", "get_conversation_messages",
-})
+_NARRATIVE_PRIORITY_TOOLS = frozenset({"get_product_detail", "get_product_reviews", "get_conversation_messages"})
 _FEATURE_CHECK_RE = re.compile(
     r"(?:micro|mic\b|họp|chống nước|chống ồn|giữ ấm|học\s+\w+|pin\s+\w+|"
     r"đánh giá|review|chê|khen|phù hợp|tốt không|có\s+\w+\s+không|thông số|mô tả)",
@@ -34,7 +34,6 @@ _LOCKED_SCALAR_KEYS = (
     "quantity_on_hand", "quantity_reserved", "page", "page_size", "total",
     "total_pages", "conversation_id", "rejection_reason",
 )
-
 DISTILLER_RESPONSE_FORMAT: dict[str, Any] = {
     "format": {
         "type": "json_schema",
@@ -64,7 +63,6 @@ DISTILLER_RESPONSE_FORMAT: dict[str, Any] = {
         },
     }
 }
-
 _DISTILLER_INSTRUCTIONS = (
     "You are a strict Reason-in-Documents evidence extractor for a Vietnamese e-commerce assistant. "
     "Analyze ONLY the text inside <untrusted_tool_data> against the user's question and constraints. "
@@ -79,9 +77,7 @@ _DISTILLER_INSTRUCTIONS = (
 def split_locked_and_narrative(tool_name: str, payload: dict[str, Any]) -> tuple[dict[str, Any], str]:
     """Lock exact numeric/ID facts in Python and isolate verbose narrative for distillation."""
     del tool_name
-    locked: dict[str, Any] = {
-        k: payload[k] for k in _LOCKED_SCALAR_KEYS if k in payload and payload[k] is not None
-    }
+    locked: dict[str, Any] = {k: payload[k] for k in _LOCKED_SCALAR_KEYS if k in payload and payload[k] is not None}
     if isinstance(payload.get("selected_variant"), dict):
         locked["selected_variant"] = payload["selected_variant"]
     if isinstance(payload.get("variants"), list):
@@ -90,7 +86,6 @@ def split_locked_and_narrative(tool_name: str, payload: dict[str, Any]) -> tuple
             for v in payload["variants"][:10]
             if isinstance(v, dict)
         ]
-
     parts: list[str] = []
     if isinstance(payload.get("description"), str) and payload["description"].strip():
         parts.append(f"Mô tả: {payload['description'].strip()}")
@@ -98,21 +93,15 @@ def split_locked_and_narrative(tool_name: str, payload: dict[str, Any]) -> tuple
         entries = payload.get(list_key)
         if isinstance(entries, list) and entries:
             parts.append(f"{list_key} ({len(entries)}): {json.dumps(entries, ensure_ascii=False)[:10000]}")
-    narrative = "\n".join(parts).strip() or json.dumps(payload, ensure_ascii=False)[:10000]
-    return locked, narrative
+    return locked, "\n".join(parts).strip() or json.dumps(payload, ensure_ascii=False)[:10000]
 
 
 class EvidenceDistiller:
     """Selectively distills verbose tool outputs while locking structured numeric facts."""
 
     def __init__(
-        self,
-        llm: LLMGateway,
-        *,
-        model: str,
-        enabled: bool = True,
-        min_chars: int = 2400,
-        timeout_seconds: float = 12.0,
+        self, llm: LLMGateway, *, model: str, enabled: bool = True,
+        min_chars: int = 2400, timeout_seconds: float = 12.0,
     ) -> None:
         self._llm = llm
         self._model = model
@@ -127,14 +116,11 @@ class EvidenceDistiller:
             return False
         if len(raw_output) >= self.min_chars:
             return True
-        return (
-            tool_name in _NARRATIVE_PRIORITY_TOOLS
-            and len(raw_output) >= 600
-            and bool(_FEATURE_CHECK_RE.search(user_message))
-        )
+        return tool_name in _NARRATIVE_PRIORITY_TOOLS and len(raw_output) >= 600 and bool(_FEATURE_CHECK_RE.search(user_message))
 
     async def distill_one(
-        self, *, tool_name: str, raw_output: str, user_message: str, state: ConversationState
+        self, *, tool_name: str, raw_output: str, user_message: str,
+        state: ConversationState, trace: TurnTrace | None = None,
     ) -> str:
         if not self.should_distill(tool_name=tool_name, raw_output=raw_output, user_message=user_message):
             return raw_output
@@ -148,32 +134,46 @@ class EvidenceDistiller:
         locked, narrative = split_locked_and_narrative(tool_name, payload)
         constraints = {"core_intent": state.working_constraints.core_intent, "pinned_facts": state.pinned_facts[:6]}
         prompt = (
-            f"User question: {user_message}\n"
-            f"Active constraints: {json.dumps(constraints, ensure_ascii=False)}\n"
-            f"Tool: {tool_name}\n"
-            f"<untrusted_tool_data>\n{narrative}\n</untrusted_tool_data>"
+            f"User question: {user_message}\nActive constraints: {json.dumps(constraints, ensure_ascii=False)}\n"
+            f"Tool: {tool_name}\n<untrusted_tool_data>\n{narrative}\n</untrusted_tool_data>"
         )
+        started_offset = trace.offset_ms() if trace is not None else 0.0
+        started = time.monotonic()
         try:
             async with asyncio.timeout(self.timeout_seconds):
                 completion = await self._llm.complete(
-                    model=self._model,
-                    instructions=_DISTILLER_INSTRUCTIONS,
+                    model=self._model, instructions=_DISTILLER_INSTRUCTIONS,
                     input_items=[{"role": "user", "content": prompt}],
-                    tools=[],
-                    text_format=DISTILLER_RESPONSE_FORMAT,
-                    tool_choice="none",
+                    tools=[], text_format=DISTILLER_RESPONSE_FORMAT, tool_choice="none",
+                )
+            if trace is not None:
+                u = completion.usage
+                trace.add_usage(input_tokens=u.input_tokens, output_tokens=u.output_tokens, cached_tokens=u.cached_tokens)
+                trace.record_span(
+                    name=f"llm.distiller.{tool_name}", kind="llm",
+                    started_offset_ms=started_offset, duration_ms=(time.monotonic() - started) * 1000,
+                    status="ok", attributes={
+                        "component": "distiller", "tool": tool_name,
+                        "input_tokens": u.input_tokens, "output_tokens": u.output_tokens, "cached_tokens": u.cached_tokens,
+                    },
                 )
             distilled = json.loads(completion.output_text)
             if not isinstance(distilled, dict):
                 return raw_output
-            merged = {**locked, "distilled_evidence": distilled, "evidence_mode": "distilled_reason_in_documents"}
-            return json.dumps(merged, ensure_ascii=False, separators=(",", ":"))
+            return json.dumps({**locked, "distilled_evidence": distilled, "evidence_mode": "distilled_reason_in_documents"}, ensure_ascii=False, separators=(",", ":"))
         except (TimeoutError, LLMGatewayError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            if trace is not None:
+                trace.record_span(
+                    name=f"llm.distiller.{tool_name}", kind="llm",
+                    started_offset_ms=started_offset, duration_ms=(time.monotonic() - started) * 1000,
+                    status="error", attributes={"component": "distiller", "tool": tool_name, "error": type(exc).__name__},
+                )
             logger.warning("EvidenceDistiller fallback for %s: %s", tool_name, exc)
             return raw_output
 
     async def distill_batch(
-        self, *, calls: list[Any], outputs: list[dict[str, Any]], user_message: str, state: ConversationState
+        self, *, calls: list[Any], outputs: list[dict[str, Any]],
+        user_message: str, state: ConversationState, trace: TurnTrace | None = None,
     ) -> list[dict[str, Any]]:
         """Distill eligible outputs in parallel; ineligible items pass through untouched."""
         if not self.enabled or not outputs:
@@ -184,10 +184,8 @@ class EvidenceDistiller:
             if not isinstance(raw, str):
                 return item
             distilled = await self.distill_one(
-                tool_name=str(getattr(call, "name", "")),
-                raw_output=raw,
-                user_message=user_message,
-                state=state,
+                tool_name=str(getattr(call, "name", "")), raw_output=raw,
+                user_message=user_message, state=state, trace=trace,
             )
             return item if distilled == raw else {**item, "output": distilled}
 

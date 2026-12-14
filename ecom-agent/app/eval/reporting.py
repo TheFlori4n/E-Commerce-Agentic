@@ -270,6 +270,38 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             "",
         ])
 
+    tm = report.get("trace_metrics")
+    if isinstance(tm, dict) and tm.get("input_tokens", 0) > 0:
+        lines.extend([
+            "## Chi phí Token vận hành (Main + Distiller + Summarizer)",
+            "",
+            (
+                f"- **Tổng Token:** {tm.get('total_tokens', 0):,} "
+                f"(Input: {tm.get('input_tokens', 0):,} · Uncached: {tm.get('uncached_input_tokens', 0):,} · "
+                f"Cached: {tm.get('cached_tokens', 0):,} · Output: {tm.get('output_tokens', 0):,})"
+            ),
+            (
+                f"- **Trung bình:** {_fmt_num(tm.get('avg_tokens_per_turn'))} tok/lượt · "
+                f"{_fmt_num(tm.get('avg_tokens_per_trial'))} tok/trial · "
+                f"**Cache Hit:** {_fmt_pct(tm.get('cache_hit_rate'))} · "
+                f"**Auxiliary Overhead:** {_fmt_pct(tm.get('auxiliary_overhead_rate'))}"
+            ),
+            "",
+        ])
+        bk = tm.get("token_breakdown")
+        if isinstance(bk, dict):
+            lines.extend([
+                "| Thành phần LLM | Số lượt gọi | Input Tokens | Cached Tokens | Output Tokens |",
+                "| --- | ---: | ---: | ---: | ---: |",
+            ])
+            for comp in ("main", "distiller", "summarizer"):
+                c = bk.get(comp) or {}
+                lines.append(
+                    f"| `{comp}` | {c.get('calls', 0):,} | {c.get('input_tokens', 0):,} | "
+                    f"{c.get('cached_tokens', 0):,} | {c.get('output_tokens', 0):,} |"
+                )
+            lines.append("")
+
     lines.extend([
         "## Kết quả theo nhóm nghiệp vụ",
         "",

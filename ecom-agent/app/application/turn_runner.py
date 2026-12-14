@@ -224,6 +224,7 @@ class TurnRunner:
                         outputs=outputs,
                         user_message=message,
                         state=ctx.state,
+                        trace=trace,
                     )
                 input_items.extend(
                     item.model_dump(mode="json", exclude_none=True, exclude={"parsed_arguments"})

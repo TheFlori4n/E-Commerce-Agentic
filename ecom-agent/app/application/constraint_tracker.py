@@ -29,16 +29,9 @@ _LOW_STOCK_THRESHOLD_RE = re.compile(
     re.IGNORECASE,
 )
 
-_HEAD_CATEGORY_TERMS: tuple[str, ...] = (
-    "laptop",
-    "điện thoại",
-    "tai nghe",
-    "giày",
-    "đồng hồ",
-    "máy tính bảng",
-    "bàn phím",
-    "chuột",
-    "loa",
+_HEAD_CATEGORY_TERMS = (
+    "laptop", "điện thoại", "tai nghe", "giày", "đồng hồ",
+    "máy tính bảng", "bàn phím", "chuột", "loa",
 )
 
 
@@ -171,12 +164,25 @@ def detect_head_category_term(search: str | None) -> str | None:
     return None
 
 
+_ACCESSORY_PREFIXES: dict[str, tuple[str, ...]] = {
+    "laptop": ("túi", "đế", "giá đỡ", "balo", "cặp", "miếng dán", "cáp", "sạc", "hub", "dock", "bàn phím", "chuột", "quạt tản nhiệt"),
+    "điện thoại": ("ốp", "kính cường lực", "miếng dán", "cáp", "sạc", "giá đỡ", "gậy", "túi"),
+    "tai nghe": ("hộp đựng", "ốp", "đệm tai", "dây", "cáp"),
+}
+
+
 def filter_matching_head_items(
     items: list[ProductCard],
     head_term: str,
 ) -> list[ProductCard]:
-    """Keep items whose product name contains the head category term (prevents accessory hijack)."""
-    matched = [item for item in items if head_term in item.name.lower()]
+    """Keep items matching the head category term while excluding accessory prefixes."""
+    prefixes = _ACCESSORY_PREFIXES.get(head_term, ())
+    matched = [
+        item
+        for item in items
+        if head_term in item.name.lower()
+        and not any(item.name.lower().startswith(pref) for pref in prefixes)
+    ]
     return matched if matched else items
 
 

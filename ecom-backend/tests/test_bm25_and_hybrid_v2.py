@@ -6,7 +6,6 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from app.modules.catalog import repository as catalog_repo
-
 from app.modules.catalog.bm25_search import (
     BM25FDocument,
     BM25FIndex,
@@ -194,3 +193,50 @@ def test_hybrid_search_bm25_mode_sort_awareness_and_vector_fallback(client, db):
         product_ids=[],
     )
     assert empty_hydrated["total"] == 0 and empty_hydrated["items"] == []
+
+
+def test_p2_query_normalizer_attributes_bm25f_and_adaptive_dbsf():
+    from app.modules.catalog.query_normalizer import CatalogQueryNormalizer
+    from app.modules.catalog.score_fusion import fuse_hybrid_dbsf
+
+    id_kcn = uuid4()
+    id_phone = uuid4()
+    index = BM25FIndex([
+        BM25FDocument(
+            product_id=id_kcn,
+            name="Kem chống nắng La Roche-Posay Anthelios SPF50+",
+            brand="La Roche-Posay",
+            category="Mỹ Phẩm & Sắc Đẹp",
+            attributes="loai_da da dầu dung_tich 50ml",
+            description="Bảo vệ da khỏi tia UVA UVB kiềm dầu suốt ngày dài",
+        ),
+        BM25FDocument(
+            product_id=id_phone,
+            name="Samsung Galaxy S24 Ultra 5G 256GB",
+            brand="Samsung",
+            category="Điện Thoại & Phụ Kiện",
+            attributes="mau_sac xám titan ram 12gb",
+            description="Màn hình AMOLED 120Hz bút S Pen",
+        ),
+    ])
+
+    norm = CatalogQueryNormalizer(
+        ["Kem chống nắng La Roche-Posay", "Samsung Galaxy S24 Ultra"],
+        ["La Roche-Posay", "Samsung"],
+    )
+    assert "kem chống nắng" in norm.normalize("kcn larocheposay 50 ml")
+    assert "samsung" in norm.normalize("samsng galaxy")
+
+    # 5th field (attributes) + acronym expansion
+    hits_kcn = index.search(index.normalize_query("kcn da dầu 50ml"))
+    assert hits_kcn and hits_kcn[0][0] == id_kcn
+
+    # Query-Adaptive DBSF: short ASCII favors lexical; long accented favors vector + both-branch bonus
+    fused_short = fuse_hybrid_dbsf("samsung", [(id_phone, 10.0), (id_kcn, 2.0)], [(id_kcn, 0.85), (id_phone, 0.55)])
+    assert fused_short[id_phone] > fused_short[id_kcn]
+    fused_long = fuse_hybrid_dbsf(
+        "kem chống nắng kiềm dầu bảo vệ da mỗi ngày",
+        [(id_phone, 6.0), (id_kcn, 4.0)],
+        [(id_kcn, 0.90), (id_phone, 0.40)],
+    )
+    assert fused_long[id_kcn] > fused_long[id_phone]

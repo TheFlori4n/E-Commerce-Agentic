@@ -111,8 +111,6 @@ class ConversationState(BaseModel):
         wc_payload: dict[str, Any] = {}
         if wc.core_intent:
             wc_payload["core_intent"] = wc.core_intent
-        if wc.price_op == "lt" and wc.strict_max_price is not None:
-            wc_payload["strict_max_price_lt"] = str(wc.strict_max_price)
         if wc.custom_low_stock_threshold is not None:
             wc_payload["custom_low_stock_threshold"] = wc.custom_low_stock_threshold
         if wc_payload:

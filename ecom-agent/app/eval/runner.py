@@ -530,6 +530,34 @@ async def _execute_trial(
     }
 
 
+def _extract_span_token_breakdown(conv_traces: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Split LLM token usage across main loop, distiller, and summarizer spans."""
+    buckets = {
+        "main": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0},
+        "distiller": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0},
+        "summarizer": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0},
+    }
+    for rec in conv_traces:
+        for span in rec.get("spans") or []:
+            if not isinstance(span, dict) or span.get("kind") != "llm":
+                continue
+            attrs = span.get("attributes") or {}
+            name = str(span.get("name", ""))
+            comp = str(attrs.get("component", ""))
+            if comp == "distiller" or name.startswith("llm.distiller"):
+                key = "distiller"
+            elif comp == "summarizer" or name == "llm.summarizer":
+                key = "summarizer"
+            else:
+                key = "main"
+            b = buckets[key]
+            b["calls"] += 1
+            b["input_tokens"] += int(attrs.get("input_tokens", 0) or 0)
+            b["output_tokens"] += int(attrs.get("output_tokens", 0) or 0)
+            b["cached_tokens"] += int(attrs.get("cached_tokens", 0) or 0)
+    return buckets
+
+
 def _extract_trace_data(
     conv_traces: list[dict[str, Any]],
 ) -> tuple[list[str], list[dict[str, Any]], int, int, int, int]:
@@ -625,6 +653,12 @@ async def run_live_eval(
     total_output_tokens = 0
     total_cached_tokens = 0
     total_tool_errors = 0
+    total_traced_turns = 0
+    component_tokens: dict[str, dict[str, int]] = {
+        "main": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0},
+        "distiller": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0},
+        "summarizer": {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0},
+    }
 
     precisions: list[float] = []
     recalls: list[float] = []
@@ -682,6 +716,11 @@ async def run_live_eval(
             total_output_tokens += out_tok
             total_cached_tokens += cache_tok
             total_tool_errors += t_err
+            total_traced_turns += len(conv_traces)
+            span_bk = _extract_span_token_breakdown(conv_traces)
+            for comp_name, vals in span_bk.items():
+                for metric_k, metric_v in vals.items():
+                    component_tokens[comp_name][metric_k] += metric_v
 
             last_payload = run["last_payload"]
             code_result = evaluate_code_tier(
@@ -889,6 +928,14 @@ async def run_live_eval(
     }
 
     if trace_file_active:
+        uncached_input = max(0, total_input_tokens - total_cached_tokens)
+        total_all_tokens = total_input_tokens + total_output_tokens
+        aux_tokens = (
+            component_tokens["distiller"]["input_tokens"]
+            + component_tokens["distiller"]["output_tokens"]
+            + component_tokens["summarizer"]["input_tokens"]
+            + component_tokens["summarizer"]["output_tokens"]
+        )
         report["trace_metrics"] = {
             "tool_eval_cases": tool_eval_total,
             "tool_eval_passed": tool_eval_passed,
@@ -896,12 +943,25 @@ async def run_live_eval(
                 round(tool_eval_passed / tool_eval_total, 4) if tool_eval_total else None
             ),
             "tool_errors": total_tool_errors,
+            "traced_turns": total_traced_turns,
             "input_tokens": total_input_tokens,
+            "uncached_input_tokens": uncached_input,
             "output_tokens": total_output_tokens,
             "cached_tokens": total_cached_tokens,
+            "total_tokens": total_all_tokens,
+            "avg_tokens_per_trial": (
+                round(total_all_tokens / total_trials_executed, 1) if total_trials_executed else 0.0
+            ),
+            "avg_tokens_per_turn": (
+                round(total_all_tokens / total_traced_turns, 1) if total_traced_turns else 0.0
+            ),
             "cache_hit_rate": (
                 round(total_cached_tokens / total_input_tokens, 4) if total_input_tokens else 0.0
             ),
+            "auxiliary_overhead_rate": (
+                round(aux_tokens / total_all_tokens, 4) if total_all_tokens else 0.0
+            ),
+            "token_breakdown": component_tokens,
         }
         report["tool_selection"] = {
             "evaluated_trials": len(precisions),

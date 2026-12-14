@@ -195,6 +195,7 @@ class ChatService:
                     user_message=message,
                     answer=response.answer,
                     state=next_state,
+                    trace=trace,
                 )
             try:
                 await self._store.save_turn(

@@ -27,11 +27,13 @@ def evaluate_retriever(
     *,
     top_k: int = 20,
     warm_pass: bool = True,
+    condensed: bool = False,
 ) -> dict[str, Any]:
     corpus_ids = set(dataset.corpus.keys())
+    fetch_k = min(100, max(top_k * 3, 60)) if condensed else top_k
     cold_responses = []
     for idx, q in enumerate(dataset.queries, start=1):
-        resp = retriever.retrieve(q.text, top_k=top_k)
+        resp = retriever.retrieve(q.text, top_k=fetch_k)
         cold_responses.append((q, resp))
         if idx % 50 == 0 or idx == len(dataset.queries):
             logger.info("[%s] cold pass %d/%d", retriever.name, idx, len(dataset.queries))
@@ -39,15 +41,22 @@ def evaluate_retriever(
     warm_latencies: dict[str, float] = {}
     if warm_pass:
         for idx, (q, _) in enumerate(cold_responses, start=1):
-            warm_latencies[q.qid] = retriever.retrieve(q.text, top_k=top_k).latency_ms
+            warm_latencies[q.qid] = retriever.retrieve(q.text, top_k=fetch_k).latency_ms
             if idx % 100 == 0 or idx == len(cold_responses):
                 logger.info("[%s] warm pass %d/%d", retriever.name, idx, len(cold_responses))
 
     records: list[dict[str, Any]] = []
     for q, resp in cold_responses:
         qrel = dataset.qrels.get(q.qid, {})
-        ranked = resp.ranked_ids
-        out_of_corpus = sum(1 for pid in ranked if pid not in corpus_ids)
+        raw_pairs = list(zip(resp.ranked_ids, resp.ranked_titles, strict=False))
+        out_of_corpus = sum(1 for pid, _ in raw_pairs[:top_k] if pid not in corpus_ids)
+        if condensed:
+            filtered_pairs = [(pid, title) for pid, title in raw_pairs if pid in corpus_ids][:top_k]
+            ranked = [pid for pid, _ in filtered_pairs]
+            titles = [title for _, title in filtered_pairs]
+        else:
+            ranked = resp.ranked_ids[:top_k]
+            titles = resp.ranked_titles[:top_k]
         records.append(
             {
                 "qid": q.qid,
@@ -70,7 +79,7 @@ def evaluate_retriever(
                 "exact_qrel_count": sum(1 for sc in qrel.values() if sc >= 3),
                 "top5": [
                     {"id": pid, "title": title, "grade": qrel.get(pid, 0)}
-                    for pid, title in zip(ranked[:5], resp.ranked_titles[:5], strict=False)
+                    for pid, title in zip(ranked[:5], titles[:5], strict=False)
                 ],
             }
         )
@@ -96,6 +105,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--no-warm-pass", action="store_true", help="Skip second warm-cache latency pass")
+    parser.add_argument(
+        "--condensed",
+        action="store_true",
+        help="Sakai condensed evaluation: filter ranked hits to judged corpus_ids only",
+    )
     parser.add_argument("--prefix", default=None, help="Output file prefix (default: baseline_<split>)")
     return parser
 
@@ -114,7 +128,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         for mode in args.modes:
             retriever = HttpBackendRetriever(args.backend_url, mode, client=client)
             modes_results[mode] = evaluate_retriever(
-                retriever, dataset, top_k=args.top_k, warm_pass=not args.no_warm_pass
+                retriever,
+                dataset,
+                top_k=args.top_k,
+                warm_pass=not args.no_warm_pass,
+                condensed=args.condensed,
             )
             m = modes_results[mode]["metrics"]
             wl = modes_results[mode]["warm_latency"]
@@ -134,6 +152,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "query_count": len(dataset.queries),
             "top_k": args.top_k,
             "warm_pass": not args.no_warm_pass,
+            "condensed": args.condensed,
         },
         "modes": modes_results,
         "significance": compute_pairwise_significance(modes_results),

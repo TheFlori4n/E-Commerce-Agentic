@@ -15,6 +15,7 @@ from app.application.constraint_tracker import (
 )
 from app.application.evidence_distiller import EvidenceDistiller, split_locked_and_narrative
 from app.application.response_verifier import reconcile_response_cards
+from app.application.summarizer import ConversationSummarizer
 from app.application.tool_guardrails import (
     build_agentic_followup_hint,
     build_zero_low_stock_note,
@@ -23,8 +24,9 @@ from app.application.tool_guardrails import (
 )
 from app.application.tool_registry import ToolContext
 from app.domain.catalog import ProductCard, SearchProductsArgs, ShopCard
-from app.domain.chat import ConversationState, WorkingConstraints
-from app.infrastructure.llm_gateway import LLMCompletion
+from app.domain.chat import ConversationState, StoredMessage, WorkingConstraints
+from app.infrastructure.llm_gateway import LLMCompletion, LLMUsage
+from app.infrastructure.telemetry import TurnTrace
 
 
 def _product(name: str, price: str) -> ProductCard:
@@ -74,7 +76,11 @@ class _StubDistillerLLM:
         self.calls += 1
         if self.fail:
             raise TimeoutError("distiller timeout")
-        return LLMCompletion(output=[], output_text=self.output_text)
+        return LLMCompletion(
+            output=[],
+            output_text=self.output_text,
+            usage=LLMUsage(input_tokens=320, output_tokens=80, cached_tokens=100),
+        )
 
 
 def test_part2_strict_lt_and_core_intent_preservation() -> None:
@@ -108,9 +114,15 @@ def test_part2_strict_lt_and_core_intent_preservation() -> None:
     assert next_wc.price_op == "lte"
     assert "search" not in updates or updates["search"] == "laptop"
 
-    # Head-category filtering blocks accessories on price_asc
-    mixed = [_product("Bàn phím cơ Logitech", "180000"), _product("Laptop ASUS Vivobook", "12500000")]
+    # Head-category filtering blocks accessories (including "Túi chống sốc laptop") on price_asc
+    mixed = [
+        _product("Túi chống sốc laptop 14 inch", "150000"),
+        _product("Đế tản nhiệt laptop 2 quạt", "180000"),
+        _product("Laptop ASUS Vivobook", "12500000"),
+    ]
     assert [p.name for p in filter_matching_head_items(mixed, "laptop")] == ["Laptop ASUS Vivobook"]
+    # strict_max_price_lt is enforced in code, NOT leaked into prompt_context
+    assert "strict_max_price_lt" not in state.prompt_context().get("working_constraints", {})
 
 
 def test_part2_seller_custom_threshold_extraction() -> None:
@@ -204,20 +216,42 @@ def test_part1_selective_evidence_distiller() -> None:
     raw = json.dumps(detail_payload, ensure_ascii=False)
     calls = [SimpleNamespace(name="get_product_detail", call_id="c1")]
     outputs = [{"type": "function_call_output", "call_id": "c1", "output": raw}]
+    trace = TurnTrace(conversation_id="conv-1", prompt_version="v2.0", model="test-model")
     distilled_outputs = asyncio.run(
         distiller.distill_batch(
             calls=calls,
             outputs=outputs,
             user_message="Tai nghe này pin lâu và họp online có micro không?",
             state=ConversationState(),
+            trace=trace,
         )
     )
     parsed = json.loads(distilled_outputs[0]["output"])
     assert stub.calls == 1
+    assert trace.input_tokens == 320 and trace.output_tokens == 80 and trace.cached_tokens == 100
+    assert any(s.name == "llm.distiller.get_product_detail" for s in trace.spans)
     assert parsed["id"] == pid
     assert parsed["min_price"] == "1590000.00"
     assert parsed["evidence_mode"] == "distilled_reason_in_documents"
     assert any(c["status"] == "not_mentioned" for c in parsed["distilled_evidence"]["criteria_check"])
+
+    # Summarizer usage is also merged into TurnTrace with its own llm.summarizer span
+    sum_llm = _StubDistillerLLM(
+        json.dumps({"running_summary": "Khách tìm tai nghe.", "pinned_facts": ["Ngân sách 2 triệu"]})
+    )
+    summarizer = ConversationSummarizer(sum_llm, model="fast-model", keep_recent=4, batch_size=2)
+    history = [StoredMessage(role="user" if i % 2 == 0 else "assistant", content=f"msg {i}") for i in range(6)]
+    asyncio.run(
+        summarizer.maybe_summarize(
+            history=history,
+            user_message="Tiếp tục",
+            answer="Đã rõ",
+            state=ConversationState(),
+            trace=trace,
+        )
+    )
+    assert trace.input_tokens == 640 and trace.output_tokens == 160 and trace.cached_tokens == 200
+    assert any(s.name == "llm.summarizer" for s in trace.spans)
 
     # Timeout falls back safely to raw output
     failing = EvidenceDistiller(_StubDistillerLLM(fail=True), model="fast-model", enabled=True, min_chars=100)

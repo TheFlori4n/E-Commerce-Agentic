@@ -46,6 +46,9 @@ class ToolContext:
     shops: dict[UUID, ShopCard] = field(default_factory=dict)
     access_token: str | None = None
     pending_action: PendingAction | None = None
+    user_message: str = ""
+    full_product_descriptions: bool = False
+    inspected_product_ids: set[str] = field(default_factory=set)
 
     def fork_for_parallel(self) -> ToolContext:
         """Create an isolated shallow copy of mutable grounding dicts for parallel execution."""
@@ -56,6 +59,9 @@ class ToolContext:
             shops=dict(self.shops),
             access_token=self.access_token,
             pending_action=self.pending_action,
+            user_message=self.user_message,
+            full_product_descriptions=self.full_product_descriptions,
+            inspected_product_ids=set(self.inspected_product_ids),
         )
 
 

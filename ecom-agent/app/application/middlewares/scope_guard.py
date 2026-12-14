@@ -87,7 +87,7 @@ def build_off_topic_response(
         answer=get_off_topic_refusal(mode),
         products=[],
         shops=[],
-        applied_filters=state.model_filters(),
+        applied_filters=state.response_filters(mode=mode, used_product_search=False),
         clarification=None,
         comparison=[],
         pending_action=None,

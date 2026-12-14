@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.application.hydration import compact_seller_products
+from app.application.tool_guardrails import build_zero_low_stock_note
 from app.application.tool_registry import (
     ToolContext,
     ToolRegistry,
@@ -12,7 +13,7 @@ from app.application.tool_registry import (
     serialize_tool_output,
 )
 from app.application.tools.catalog import CATALOG_TOOL_REGISTRY
-from app.domain.catalog import ProductDetailArgs
+from app.domain.catalog import ProductDetailArgs, ShopCard
 from app.domain.chat import RecentItem
 from app.domain.policies import lookup_seller_policy
 from app.domain.seller import (
@@ -29,8 +30,24 @@ from app.domain.seller import (
 async def _handle_get_my_shops(arguments: dict[str, Any], ctx: ToolContext) -> str:
     del arguments
     shops = await ctx.catalog.get_my_shops(access_token=ctx.access_token)
+    shop_cards = [
+        ShopCard(
+            id=shop.id,
+            name=shop.name,
+            slug=shop.slug,
+            description=shop.description,
+            status=shop.status,
+            is_on_vacation=shop.is_on_vacation,
+        )
+        for shop in shops
+    ]
+    ctx.shops.update({card.id: card for card in shop_cards})
+    updates: dict[str, Any] = {
+        "recent_shops": [RecentItem(id=card.id, name=card.name) for card in shop_cards[:20]],
+    }
     if len(shops) == 1:
-        ctx.state = ctx.state.model_copy(update={"active_shop_id": shops[0].id})
+        updates["active_shop_id"] = shops[0].id
+    ctx.state = ctx.state.model_copy(update=updates)
     return serialize_tool_output(shops)
 
 
@@ -75,7 +92,10 @@ async def _handle_get_seller_low_stock(arguments: dict[str, Any], ctx: ToolConte
     args = SellerLowStockArgs.model_validate(arguments)
     ctx.state = ctx.state.model_copy(update={"active_shop_id": args.shop_id})
     items = await ctx.catalog.get_seller_low_stock(args, access_token=ctx.access_token)
-    return serialize_tool_output({"threshold": args.threshold, "total": len(items), "items": items})
+    payload: dict[str, Any] = {"threshold": args.threshold, "total": len(items), "items": items}
+    if not items:
+        payload["zero_match_policy_note"] = build_zero_low_stock_note(args.threshold)
+    return serialize_tool_output(payload)
 
 
 async def _handle_get_seller_orders(arguments: dict[str, Any], ctx: ToolContext) -> str:

@@ -14,6 +14,7 @@ from app.application.agent_profiles import (
     AgentProfileRegistry,
     build_default_profile_registry,
 )
+from app.application.evidence_distiller import EvidenceDistiller
 from app.application.ports import (
     ConversationLockManager,
     ConversationStoreAdapter,
@@ -67,6 +68,7 @@ class ChatService:
         trace_exporter: TraceExporter | None = None,
         enable_intent_routing: bool = False,
         summarizer: ConversationSummarizer | None = None,
+        evidence_distiller: EvidenceDistiller | None = None,
     ) -> None:
         if llm is None:
             if openai is None:
@@ -93,6 +95,7 @@ class ChatService:
             catalog=catalog,
             middlewares=middlewares,
             enable_intent_routing=enable_intent_routing,
+            evidence_distiller=evidence_distiller,
         )
 
     async def list_conversations(

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
@@ -43,10 +44,24 @@ class RecentItem(BaseModel):
     name: str = Field(min_length=1, max_length=255)
 
 
+class WorkingConstraints(BaseModel):
+    """Structured per-turn working constraints complementing prose summaries."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    core_intent: str | None = Field(default=None, max_length=120)
+    price_op: Literal["lt", "lte"] = "lte"
+    strict_max_price: Decimal | None = Field(default=None, ge=0)
+    custom_low_stock_threshold: int | None = Field(default=None, ge=0, le=1000)
+
+
 class ConversationState(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     filters: SearchProductsArgs = Field(default_factory=SearchProductsArgs)
+    has_active_search_filters: bool = False
+    explicit_search_fields: list[str] = Field(default_factory=list, max_length=16)
+    working_constraints: WorkingConstraints = Field(default_factory=WorkingConstraints)
     result_ids: list[UUID] = Field(default_factory=list, max_length=20)
     recent_products: list[RecentItem] = Field(default_factory=list, max_length=20)
     recent_shops: list[RecentItem] = Field(default_factory=list, max_length=20)
@@ -64,8 +79,44 @@ class ConversationState(BaseModel):
     def model_filters(self) -> dict[str, Any]:
         return self.filters.model_dump(mode="json", exclude_none=True)
 
+    def response_filters(self, *, mode: ChatMode = "customer", used_product_search: bool = False) -> dict[str, Any]:
+        """Return tool-grounded applied_filters for ChatResponse (no spurious defaults)."""
+        if mode in ("admin", "seller") and not used_product_search:
+            return {}
+        raw = self.model_filters()
+        non_default_keys = {
+            k for k, v in raw.items()
+            if (k == "sort" and v != "newest")
+            or (k == "page" and v != 1)
+            or (k == "page_size" and v != 8)
+            or k not in {"sort", "page", "page_size"}
+        }
+        if not self.has_active_search_filters and not used_product_search and not non_default_keys:
+            return {}
+        explicit = set(self.explicit_search_fields) | non_default_keys
+        filtered: dict[str, Any] = {}
+        for key, value in raw.items():
+            if key == "sort" and value == "newest" and "sort" not in explicit:
+                continue
+            if key == "page_size" and value == 8 and "page_size" not in explicit:
+                continue
+            if key == "page" and value == 1 and "page" not in explicit:
+                continue
+            filtered[key] = value
+        return filtered
+
     def prompt_context(self) -> dict[str, Any]:
         context: dict[str, Any] = {"filters": self.model_filters()}
+        wc = self.working_constraints
+        wc_payload: dict[str, Any] = {}
+        if wc.core_intent:
+            wc_payload["core_intent"] = wc.core_intent
+        if wc.price_op == "lt" and wc.strict_max_price is not None:
+            wc_payload["strict_max_price_lt"] = str(wc.strict_max_price)
+        if wc.custom_low_stock_threshold is not None:
+            wc_payload["custom_low_stock_threshold"] = wc.custom_low_stock_threshold
+        if wc_payload:
+            context["working_constraints"] = wc_payload
         if self.recent_products:
             context["recent_products"] = [
                 {"position": index, "id": str(item.id), "name": item.name}

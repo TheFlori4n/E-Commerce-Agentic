@@ -592,3 +592,8 @@ Phiên bản hiện tại phục vụ trình diễn và nghiên cứu khóa lu�
 #### HTTP Connection Pooling & Vòng đời Dịch vụ
 - HTTPX Official Documentation — Tái sử dụng kết nối TCP/TLS và cấu hình `httpx.Limits`: [Clients](https://www.python-httpx.org/advanced/clients/), [Resource Limits](https://www.python-httpx.org/advanced/resource-limits/)
 - FastAPI Official Documentation — Quản lý tài nguyên dùng chung theo vòng đời ứng dụng: [Lifespan Events](https://fastapi.tiangolo.com/advanced/events/)
+
+
+https://arxiv.org/abs/2210.03629
+https://arxiv.org/abs/2501.05366
+https://arxiv.org/abs/2511.17006

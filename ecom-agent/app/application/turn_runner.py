@@ -11,6 +11,8 @@ from typing import Any
 from uuid import UUID
 
 from app.application.agent_profiles import AgentProfile
+from app.application.constraint_tracker import update_constraints_from_user_message
+from app.application.evidence_distiller import EvidenceDistiller
 from app.application.hydration import build_comparison, hydrate_verified_references
 from app.application.middlewares.intent_router import scope_tools_for_message
 from app.application.middlewares.scope_guard import (
@@ -20,6 +22,7 @@ from app.application.middlewares.scope_guard import (
 )
 from app.application.ports import TurnMiddleware
 from app.application.response_builder import parse_final_answer_structured
+from app.application.response_verifier import reconcile_response_cards
 from app.application.streaming import JsonStringFieldStreamExtractor
 from app.application.tool_execution import run_tool_batch
 from app.application.tool_registry import ToolContext
@@ -44,12 +47,14 @@ class TurnRunner:
         catalog: Any,
         middlewares: Sequence[TurnMiddleware] = (),
         enable_intent_routing: bool = False,
+        evidence_distiller: EvidenceDistiller | None = None,
     ) -> None:
         self.settings = settings
         self.llm = llm
         self.catalog = catalog
         self.middlewares = tuple(middlewares)
         self.enable_intent_routing = enable_intent_routing
+        self.evidence_distiller = evidence_distiller
 
     async def _complete_llm_round(
         self,
@@ -141,12 +146,19 @@ class TurnRunner:
                 await on_event({"event": "delta", "data": {"text": refusal}})
             return build_off_topic_response(conversation_id=conversation_id, mode=profile.mode, trace_id=trace.trace_id, state=state), state  # type: ignore[arg-type]
 
+        state = update_constraints_from_user_message(
+            message, mode=profile.mode, state=state  # type: ignore[arg-type]
+        )
         ctx = ToolContext(
             catalog=self.catalog,
             state=state,
             products={},
             shops={},
             access_token=access_token,
+            user_message=message,
+            full_product_descriptions=bool(
+                self.evidence_distiller is not None and self.evidence_distiller.enabled
+            ),
         )
         input_items = await prepare_turn_inputs(
             self.middlewares,
@@ -206,6 +218,13 @@ class TurnRunner:
                 )
                 trace.tools_used.extend(round_tools)
                 trace.tool_errors += round_errors
+                if self.evidence_distiller is not None:
+                    outputs = await self.evidence_distiller.distill_batch(
+                        calls=calls,
+                        outputs=outputs,
+                        user_message=message,
+                        state=ctx.state,
+                    )
                 input_items.extend(
                     item.model_dump(mode="json", exclude_none=True, exclude={"parsed_arguments"})
                     for item in completion.output
@@ -257,8 +276,14 @@ class TurnRunner:
             product_ids=[*parsed.product_ids, *parsed.compare_ids],
             shop_ids=parsed.shop_ids,
         )
-        selected_products = [ctx.products[pid] for pid in dict.fromkeys(parsed.product_ids) if pid in ctx.products]
-        selected_shops = [ctx.shops[sid] for sid in dict.fromkeys(parsed.shop_ids) if sid in ctx.shops]
+        selected_products, selected_shops = reconcile_response_cards(
+            mode=profile.mode,  # type: ignore[arg-type]
+            answer=parsed.answer,
+            product_ids=parsed.product_ids,
+            shop_ids=parsed.shop_ids,
+            ctx=ctx,
+            tools_used=trace.tools_used,
+        )
         comparison = build_comparison(ctx.products, parsed.compare_ids)
         next_state = ctx.state.model_copy(update={"pending_clarification": parsed.clarification})
         trace.products_returned = len(selected_products)
@@ -271,7 +296,10 @@ class TurnRunner:
             answer=parsed.answer,
             products=selected_products,
             shops=selected_shops,
-            applied_filters=next_state.model_filters(),
+            applied_filters=next_state.response_filters(
+                mode=profile.mode,  # type: ignore[arg-type]
+                used_product_search=("search_products" in trace.tools_used),
+            ),
             clarification=parsed.clarification,
             comparison=comparison,
             pending_action=ctx.pending_action,

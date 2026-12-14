@@ -104,6 +104,7 @@ async def run_tool_batch(
         for call, (local_ctx, dispatch_result) in zip(calls, results):
             ctx.products.update(local_ctx.products)
             ctx.shops.update(local_ctx.shops)
+            ctx.inspected_product_ids.update(local_ctx.inspected_product_ids)
             ctx.state = ctx.state.merge_from(initial_state, local_ctx.state)
             if local_ctx.pending_action is not None:
                 ctx.pending_action = local_ctx.pending_action

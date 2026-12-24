@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from typing import Any
 
 from app.domain.chat import ConversationState, StoredMessage
 from app.infrastructure.llm_gateway import LLMGateway, LLMGatewayError
+from app.infrastructure.telemetry import TurnTrace
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +94,7 @@ class ConversationSummarizer:
         user_message: str,
         answer: str,
         state: ConversationState,
+        trace: TurnTrace | None = None,
     ) -> ConversationState:
         """Update `running_summary` & `pinned_facts` when enough older messages fall outside `keep_recent`."""
         new_total = max(state.total_messages_count, len(history)) + 2
@@ -119,6 +122,8 @@ class ConversationSummarizer:
 
         summary_text = state.running_summary
         pinned_facts = list(state.pinned_facts)
+        started_offset = trace.offset_ms() if trace is not None else 0.0
+        started = time.monotonic()
         try:
             completion = await self._llm.complete(
                 model=self._model,
@@ -128,6 +133,27 @@ class ConversationSummarizer:
                 text_format=SUMMARY_RESPONSE_FORMAT,
                 tool_choice="none",
             )
+            if trace is not None:
+                usage = completion.usage
+                trace.add_usage(
+                    input_tokens=usage.input_tokens,
+                    output_tokens=usage.output_tokens,
+                    cached_tokens=usage.cached_tokens,
+                )
+                trace.record_span(
+                    name="llm.summarizer",
+                    kind="llm",
+                    started_offset_ms=started_offset,
+                    duration_ms=(time.monotonic() - started) * 1000,
+                    status="ok",
+                    attributes={
+                        "component": "summarizer",
+                        "folded_messages": len(to_fold),
+                        "input_tokens": usage.input_tokens,
+                        "output_tokens": usage.output_tokens,
+                        "cached_tokens": usage.cached_tokens,
+                    },
+                )
             parsed = json.loads(completion.output_text)
             if isinstance(parsed, dict):
                 raw_summary = str(parsed.get("running_summary") or "").strip()
@@ -141,6 +167,15 @@ class ConversationSummarizer:
                         if isinstance(item, str) and item.strip()
                     ][:12]
         except (LLMGatewayError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            if trace is not None:
+                trace.record_span(
+                    name="llm.summarizer",
+                    kind="llm",
+                    started_offset_ms=started_offset,
+                    duration_ms=(time.monotonic() - started) * 1000,
+                    status="error",
+                    attributes={"component": "summarizer", "error": type(exc).__name__},
+                )
             logger.warning("Rolling conversation summary failed; using extractive fallback: %s", exc)
             summary_text = _fallback_fold(state.running_summary, to_fold)
 

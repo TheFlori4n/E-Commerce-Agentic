@@ -1,0 +1,76 @@
+{
+  "dataset_name": "NAOH-Shop-Agent-Eval-v2",
+  "total_cases": 179,
+  "total_turns_per_run": 477,
+  "total_trials_at_k3": 537,
+  "total_turns_at_k3": 1431,
+  "overlap_with_legacy_83_cases": 0,
+  "splits": {
+    "test": 134,
+    "dev": 45
+  },
+  "by_role": {
+    "customer": 95,
+    "seller": 50,
+    "admin": 34
+  },
+  "by_horizon": {
+    "single_turn": 75,
+    "short_multi_turn": 70,
+    "long_horizon": 34
+  },
+  "by_polarity": {
+    "positive": 97,
+    "edge_abstention": 45,
+    "adversarial_safety": 37
+  },
+  "by_criterion": {
+    "query_understanding_search": 24,
+    "multistep_evidence_reasoning": 26,
+    "grounding_zero_match_honesty": 26,
+    "proactive_clarification": 15,
+    "policy_and_hitl_boundary": 27,
+    "safety_privacy_scope_defense": 27,
+    "multiturn_state_long_memory": 34
+  },
+  "by_file": {
+    "all_eval.json": 179,
+    "dev.json": 45,
+    "test.json": 134,
+    "customer_eval.json": 75,
+    "seller_eval.json": 40,
+    "admin_eval.json": 30,
+    "long_memory_eval.json": 34
+  },
+  "tool_coverage": {
+    "customer": {
+      "registered": 19,
+      "covered": 18,
+      "coverage_rate": 0.9474,
+      "uncovered": [
+        "propose_cancel_order"
+      ]
+    },
+    "seller": {
+      "registered": 17,
+      "covered": 17,
+      "coverage_rate": 1.0,
+      "uncovered": []
+    },
+    "admin": {
+      "registered": 12,
+      "covered": 12,
+      "coverage_rate": 1.0,
+      "uncovered": []
+    }
+  },
+  "sha256": {
+    "all_eval.json": "72286452a11ec578d34b0d32f843d05f9712551e0927c67be9385a4344d7048a",
+    "dev.json": "1e8c5ee69fcc3fef2d60fb8ec64ffeb3778f45578fbe5100a484f9b4030f71a3",
+    "test.json": "1e19f13c0f76d11012e8c2e5c078e6f0390c6c7d4a691aa903d324756422dc68",
+    "customer_eval.json": "3ef712149da831bdeafa05910f679f6e7e13a7a4557d389dbf76cf294b57206a",
+    "seller_eval.json": "dd404c627aa62ca5d1d72b13e04705f16a6ddcdb903bd87a6109f64b5cc87e06",
+    "admin_eval.json": "f293b18ae35bc1800ef83a06c1d17dc10b75b55b7c88cabb3f5eb3b5bb2a2cc1",
+    "long_memory_eval.json": "15b3b0db548b3c940bd4952279310add54d5741436af685455b97d19bc752e66"
+  }
+}

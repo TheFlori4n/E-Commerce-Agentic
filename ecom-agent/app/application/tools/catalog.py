@@ -6,7 +6,15 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from app.application.constraint_tracker import (
+    apply_strict_price_bound,
+    detect_head_category_term,
+    filter_matching_head_items,
+    rebuild_catalog_page,
+    reconcile_search_constraints,
+)
 from app.application.hydration import (
+    MAX_DESCRIPTION_CHARS,
     build_comparison_row,
     compact_catalog_metadata,
     compact_catalog_page,
@@ -14,6 +22,12 @@ from app.application.hydration import (
     compact_recommendation_result,
     compact_shop_page,
     hydrate_products,
+)
+from app.application.tool_guardrails import (
+    build_agentic_followup_hint,
+    build_zero_match_search_note,
+    inject_json_note,
+    normalize_attribute_value,
 )
 from app.application.tool_registry import (
     ToolArgumentError,
@@ -46,11 +60,11 @@ from app.domain.chat import RecentItem
 logger = logging.getLogger(__name__)
 
 __all__ = [
-    "AttributeEntrySchema",
     "CATALOG_TOOL_REGISTRY",
     "CLEARABLE_FILTERS",
-    "ClearableFilter",
     "SEARCH_TOOL",
+    "AttributeEntrySchema",
+    "ClearableFilter",
     "SearchProductsToolSchema",
     "ShopSearchToolSchema",
     "build_catalog_tool_registry",
@@ -98,7 +112,12 @@ def _normalize_attribute_key(raw_key: str) -> str:
     return _ATTRIBUTE_KEY_ALIASES.get(cleaned, raw_key.strip())
 
 
-def _map_tool_attributes(arguments: dict[str, Any], tool_name: str) -> dict[str, Any]:
+def _map_tool_attributes(
+    arguments: dict[str, Any],
+    tool_name: str,
+    *,
+    user_message: str = "",
+) -> dict[str, Any]:
     entries = arguments.get("attributes")
     if entries is None:
         return arguments
@@ -110,7 +129,13 @@ def _map_tool_attributes(arguments: dict[str, Any], tool_name: str) -> dict[str,
         for entry in entries
     ):
         raise ToolArgumentError(f"Invalid {tool_name} attributes")
-    normalized = [(_normalize_attribute_key(entry["key"]), entry["value"]) for entry in entries]
+    normalized = [
+        (
+            norm_key := _normalize_attribute_key(entry["key"]),
+            normalize_attribute_value(norm_key, entry["value"], user_message=user_message),
+        )
+        for entry in entries
+    ]
     keys = [key for key, _ in normalized]
     if len(keys) != len(set(keys)):
         raise ToolArgumentError(f"Duplicate {tool_name} attribute keys")
@@ -118,7 +143,9 @@ def _map_tool_attributes(arguments: dict[str, Any], tool_name: str) -> dict[str,
 
 
 async def _handle_search_products(arguments: dict[str, Any], ctx: ToolContext) -> str:
-    arguments = _map_tool_attributes(arguments, "search_products")
+    arguments = _map_tool_attributes(
+        arguments, "search_products", user_message=ctx.user_message
+    )
     clear_filters = arguments.pop("clear_filters", [])
     reset_filters = arguments.pop("reset_filters", False)
     if not isinstance(reset_filters, bool):
@@ -141,12 +168,32 @@ async def _handle_search_products(arguments: dict[str, Any], ctx: ToolContext) -
             sorted(overlapping),
         )
     effective_clear_filters = frozenset(clear_set - explicitly_set)
-    ctx.state = ctx.state.merge_filters(
-        update_fields,
+    reconciled_updates, next_wc = reconcile_search_constraints(
+        update_fields=update_fields,
+        clear_filters=effective_clear_filters,
+        reset_all=reset_filters,
+        state=ctx.state,
+    )
+    prev_page = ctx.state.filters.page
+    next_state = ctx.state.merge_filters(
+        reconciled_updates,
         effective_clear_filters,
         reset_all=reset_filters,
         reset_page_on_filter_change=True,
     )
+    explicit_fields = set() if reset_filters else set(ctx.state.explicit_search_fields)
+    explicit_fields.difference_update(effective_clear_filters)
+    explicit_fields.update(key for key in reconciled_updates if reconciled_updates[key] is not None)
+    if prev_page > 1 and next_state.filters.page == 1:
+        explicit_fields.add("page")
+    ctx.state = next_state.model_copy(
+        update={
+            "has_active_search_filters": True,
+            "explicit_search_fields": sorted(explicit_fields),
+            "working_constraints": next_wc,
+        }
+    )
+
     result = await ctx.catalog.search(ctx.state.filters)
     product_items = _page_items(result)
     if not product_items and ctx.state.filters.search:
@@ -158,6 +205,30 @@ async def _handle_search_products(arguments: dict[str, Any], ctx: ToolContext) -
                 result = fallback_result
                 product_items = fallback_items
                 break
+
+    # Enforce strict `< max_price` when user explicitly asked "dưới X".
+    product_items = apply_strict_price_bound(product_items, ctx.state.filters, next_wc)
+
+    # Prevent cheap accessories from hijacking `sort='price_asc'` head-category searches (e.g. "laptop").
+    head_term = detect_head_category_term(ctx.state.filters.search)
+    if (
+        head_term
+        and ctx.state.filters.sort == "price_asc"
+        and ctx.state.filters.category_id is None
+        and product_items
+        and not all(head_term in item.name.lower() for item in product_items[:2])
+    ):
+        matched_head = filter_matching_head_items(product_items, head_term)
+        if len(matched_head) < 2 and ctx.state.filters.page_size < 20:
+            wider = ctx.state.filters.model_copy(update={"page_size": 20})
+            wider_items = apply_strict_price_bound(
+                _page_items(await ctx.catalog.search(wider)), wider, next_wc
+            )
+            matched_head = filter_matching_head_items(wider_items, head_term)
+        if any(head_term in item.name.lower() for item in matched_head):
+            product_items = matched_head[: ctx.state.filters.page_size]
+
+    result = rebuild_catalog_page(result, product_items)
     ctx.products.update({product.id: product for product in product_items})
     ctx.state = ctx.state.model_copy(update={
         "result_ids": [product.id for product in product_items[:20]],
@@ -165,7 +236,20 @@ async def _handle_search_products(arguments: dict[str, Any], ctx: ToolContext) -
             RecentItem(id=product.id, name=product.name) for product in product_items[:20]
         ],
     })
-    return serialize_tool_output(compact_catalog_page(result))
+    serialized = serialize_tool_output(compact_catalog_page(result))
+    if not product_items:
+        zero_note = build_zero_match_search_note(ctx.state.filters)
+        if zero_note:
+            serialized = inject_json_note(serialized, "zero_match_policy_note", zero_note)
+    else:
+        followup_hint = build_agentic_followup_hint(
+            user_message=ctx.user_message,
+            product_items=product_items,
+            already_inspected_ids=ctx.inspected_product_ids,
+        )
+        if followup_hint:
+            serialized = inject_json_note(serialized, "agentic_followup_hint", followup_hint)
+    return serialized
 
 
 async def _handle_get_product_detail(arguments: dict[str, Any], ctx: ToolContext) -> str:
@@ -174,6 +258,7 @@ async def _handle_get_product_detail(arguments: dict[str, Any], ctx: ToolContext
     if detail.id != args.product_id:
         raise ValueError("Catalog returned a different product than requested")
     ctx.products[detail.id] = detail
+    ctx.inspected_product_ids.add(str(detail.id))
     selected_variant_id = _parse_optional_uuid(
         detail.selected_variant.get("id") if isinstance(detail.selected_variant, dict) else None
     )
@@ -181,7 +266,8 @@ async def _handle_get_product_detail(arguments: dict[str, Any], ctx: ToolContext
         "selected_product_id": detail.id,
         "selected_variant_id": selected_variant_id,
     })
-    return serialize_tool_output(compact_product_detail(detail))
+    max_desc = 4000 if ctx.full_product_descriptions else MAX_DESCRIPTION_CHARS
+    return serialize_tool_output(compact_product_detail(detail, max_description_chars=max_desc))
 
 
 async def _handle_compare_products(arguments: dict[str, Any], ctx: ToolContext) -> str:
@@ -221,7 +307,9 @@ async def _handle_get_product_reviews(arguments: dict[str, Any], ctx: ToolContex
 
 
 async def _handle_search_shops(arguments: dict[str, Any], ctx: ToolContext) -> str:
-    arguments = _map_tool_attributes(arguments, "search_shops")
+    arguments = _map_tool_attributes(
+        arguments, "search_shops", user_message=ctx.user_message
+    )
     args = ShopSearchArgs.model_validate(arguments)
     result = await ctx.catalog.search_shops(args)
     shop_items = _page_items(result)

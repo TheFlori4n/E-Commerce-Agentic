@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.modules.catalog import repository
-from app.modules.catalog.bm25_search import bm25f_rank_product_ids
+from app.modules.catalog.bm25_search import bm25f_rank_product_ids, normalize_catalog_query
 from app.modules.catalog.embedding_cache import (
     QueryEmbeddingCache,
     get_query_embedding_cache,
@@ -20,10 +20,13 @@ from app.modules.catalog.embedding_cache import (
 )
 from app.modules.catalog.embedding_client import EmbeddingClient
 from app.modules.catalog.embedding_models import ProductEmbedding
+from app.modules.catalog.score_fusion import (
+    DEFAULT_P2_FUSION_CONFIG,
+    fuse_hybrid_dbsf,
+)
 
 logger = logging.getLogger(__name__)
-_RRF_K = 60.0
-_CANDIDATE_POOL = 50
+_CANDIDATE_POOL = 60
 _MIN_COSINE_SIMILARITY = 0.20
 
 
@@ -36,12 +39,12 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
     return dot / (na * nb)
 
 
-def _vector_rank_product_ids(
+def _vector_rank_product_scores(
     db: Session,
     query_vector: list[float],
     *,
     limit: int = _CANDIDATE_POOL,
-) -> list[UUID]:
+) -> list[tuple[UUID, float]]:
     dialect = db.bind.dialect.name if db.bind is not None else "sqlite"
     if dialect == "postgresql":
         vec_literal = "[" + ",".join(f"{x:.8f}" for x in query_vector) + "]"
@@ -56,7 +59,11 @@ def _vector_rank_product_ids(
             ),
             {"qvec": vec_literal, "lim": limit},
         ).all()
-        return [row[0] for row in rows if (row[1] or 0.0) >= _MIN_COSINE_SIMILARITY]
+        return [
+            (row[0], float(row[1]))
+            for row in rows
+            if row[1] is not None and float(row[1]) >= _MIN_COSINE_SIMILARITY
+        ]
 
     # SQLite fallback (used in unit tests) computes cosine similarity in Python.
     rows = db.scalars(select(ProductEmbedding)).all()
@@ -66,23 +73,7 @@ def _vector_rank_product_ids(
     ]
     scored = [pair for pair in scored if pair[1] >= _MIN_COSINE_SIMILARITY]
     scored.sort(key=lambda pair: pair[1], reverse=True)
-    return [pid for pid, _ in scored[:limit]]
-
-
-def _adaptive_rrf_weights(query: str) -> tuple[float, float]:
-    """Select (w_lexical, w_vector) based on query script and length.
-
-    - Pure-ASCII queries on a Vietnamese catalog are almost always unaccented Vietnamese
-      (where dense embeddings lose tonal disambiguation) or exact SKU/brand strings -> favor BM25F.
-    - Short accented queries (<=2 tokens) are head/category lookups -> favor BM25F.
-    - Longer accented Vietnamese queries (>=3 tokens) are natural-language/semantic intents -> favor pgvector.
-    """
-    if query.isascii():
-        return 1.40, 0.90
-    token_count = len(query.split())
-    if token_count <= 2:
-        return 1.35, 1.00
-    return 1.00, 1.25
+    return scored[:limit]
 
 
 def _order_ranked_items(items: list, scores: dict[UUID, float], sort: str) -> list:
@@ -165,7 +156,7 @@ def hybrid_public_products(
     embedding_client: EmbeddingClient | None = None,
     query_cache: QueryEmbeddingCache | None = None,
 ):
-    """Run hybrid BM25F + pgvector Weighted RRF search, BM25F-only, or legacy SQL keyword search."""
+    """Run P2 hybrid search (Query Normalization + 5-field BM25F + pgvector Query-Adaptive DBSF)."""
     cleaned_search = (search or "").strip()
     if search_mode == "keyword" or not cleaned_search:
         return repository.public_products(
@@ -173,11 +164,13 @@ def hybrid_public_products(
             min_rating, min_sold, brand, attributes, in_stock, shop_id,
         )
 
-    bm25_ranked = bm25f_rank_product_ids(db, cleaned_search, limit=_CANDIDATE_POOL)
-    bm25_ids = [pid for pid, _ in bm25_ranked]
+    effective_search = normalize_catalog_query(db, cleaned_search) or cleaned_search
+    bm25_ranked = bm25f_rank_product_ids(
+        db, effective_search, limit=_CANDIDATE_POOL, normalize=False
+    )
 
     if search_mode == "bm25":
-        if not bm25_ids:
+        if not bm25_ranked:
             return {"items": [], "page": page, "page_size": page_size, "total": 0, "total_pages": 0}
         bm25_scores = {pid: score for pid, score in bm25_ranked}
         return _paginate_ranked_candidates(
@@ -196,7 +189,7 @@ def hybrid_public_products(
         use_shared_pool=True,
     )
 
-    vec_ids: list[UUID] = []
+    vec_ranked: list[tuple[UUID, float]] = []
     if embedder.is_configured:
         active_cache = query_cache if query_cache is not None else (
             get_query_embedding_cache() if embedding_client is None else None
@@ -206,32 +199,31 @@ def hybrid_public_products(
                 cache_key = (
                     str(getattr(embedder, "model", settings.EMBEDDING_MODEL)),
                     int(getattr(embedder, "dimensions", settings.EMBEDDING_DIMENSIONS)),
-                    normalize_embedding_query(cleaned_search),
+                    normalize_embedding_query(effective_search),
                 )
                 query_vector = active_cache.get_or_compute(
                     cache_key,
-                    lambda: embedder.embed_text(cleaned_search),
+                    lambda: embedder.embed_text(effective_search),
                     wait_timeout=settings.EMBEDDING_SEARCH_READ_TIMEOUT_SECONDS + 1.0,
                 )
             else:
-                query_vector = embedder.embed_text(cleaned_search)
-            vec_ids = _vector_rank_product_ids(db, query_vector, limit=_CANDIDATE_POOL)
+                query_vector = embedder.embed_text(effective_search)
+            vec_ranked = _vector_rank_product_scores(db, query_vector, limit=_CANDIDATE_POOL)
         except Exception as exc:
             logger.warning("Hybrid vector search unavailable; falling back to BM25F lexical: %s", exc)
 
-    if not vec_ids and not bm25_ids:
+    if not vec_ranked and not bm25_ranked:
         return repository.public_products(
             db, category_id, search, page, page_size, sort, min_price, max_price,
             min_rating, min_sold, brand, attributes, in_stock, shop_id,
         )
 
-    w_lex, w_vec = _adaptive_rrf_weights(cleaned_search)
-    scores: dict[UUID, float] = {}
-    for rank, pid in enumerate(bm25_ids, start=1):
-        scores[pid] = scores.get(pid, 0.0) + w_lex / (_RRF_K + rank)
-    for rank, pid in enumerate(vec_ids, start=1):
-        scores[pid] = scores.get(pid, 0.0) + w_vec / (_RRF_K + rank)
-
+    scores = fuse_hybrid_dbsf(
+        effective_search,
+        bm25_ranked,
+        vec_ranked,
+        cfg=DEFAULT_P2_FUSION_CONFIG,
+    )
     return _paginate_ranked_candidates(
         db, scores,
         category_id=category_id, page=page, page_size=page_size, sort=sort,

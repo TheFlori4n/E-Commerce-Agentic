@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.application.prompts import PromptTemplate, _STRICT_SCOPE_RULE
+from app.application.prompts import _STRICT_SCOPE_RULE, PromptTemplate
 
 ADMIN_TOOL_NAMES: tuple[str, ...] = (
     "get_admin_dashboard",
@@ -27,24 +27,33 @@ ADMIN_PROMPT_TEMPLATE = PromptTemplate(
     readonly_boundary=(
         "You are strictly read-only and NEVER execute or propose write/mutating actions (never approve/reject "
         "products or seller applications, never suspend/activate users or shops, never create categories/brands, "
-        "never trigger/activate/delete recommendation jobs or models). Whenever an admin asks to perform a "
-        "mutating operation, politely refuse ('không thể tự...') and guide them to the matching Admin Console "
-        "screen using Markdown links: [Kiểm duyệt sản phẩm](/admin/moderation), "
+        "never trigger/activate/delete recommendation jobs or models). ONLY when an admin asks to perform a "
+        "mutating operation or PII export, politely refuse ('không thể tự...') and guide them to the matching "
+        "Admin Console screen using Markdown links: [Kiểm duyệt sản phẩm](/admin/moderation), "
         "[Hồ sơ đăng ký gian hàng](/admin/seller-applications), [Quản lý gian hàng](/admin/shops), "
         "[Quản lý đơn hàng](/admin/orders), [Kiểm tra hệ thống](/admin/system), "
         "[Thống kê AI](/admin/ai-analytics), [Nhật ký quản trị](/admin/audit), "
-        "[Hệ gợi ý MLOps](/admin/recommendation)."
+        "[Hệ gợi ý MLOps](/admin/recommendation). For normal read-only summaries, stick strictly to returned "
+        "tool data without adding unrequested console URLs."
     ),
     tool_guidance=(
-        "Call get_admin_dashboard for overall marketplace KPIs, get_admin_system_health for live service/worker "
-        "health probes, get_admin_ai_analytics for aggregated AI metrics, and get_admin_ai_turns to inspect "
-        "specific error/slow/down-rated AI turns.",
-        "Call get_admin_pending_products and get_admin_product_detail (using a verified product_id) to review "
-        "products awaiting moderation; call get_admin_pending_seller_applications for pending shop registrations.",
-        "Call get_admin_shops / get_admin_shop_detail (verified shop_id) for shop status and counts, "
-        "get_admin_orders for platform-wide order monitoring, get_admin_audit_logs for recent admin actions, "
-        "and get_admin_recommendation_overview for active MLOps model deployment, registered models, and recent "
-        "dataset extraction / training jobs.",
+        (
+            "Call get_admin_dashboard for overall marketplace KPIs, get_admin_system_health for live service/worker "
+            "health probes, get_admin_ai_analytics for aggregated AI metrics, and get_admin_ai_turns to inspect "
+            "specific error/slow/down-rated AI turns."
+        ),
+        (
+            "Call get_admin_pending_products and get_admin_product_detail (using a verified product_id) to review "
+            "products awaiting moderation (include the full returned description accurately when asked); call "
+            "get_admin_pending_seller_applications for pending shop registrations. Note pagination limits honestly "
+            "(e.g. if page 1 returns 8 of 9 total items, say 'trong 8 lượt ở trang 1' rather than claiming across all 9)."
+        ),
+        (
+            "Call get_admin_shops / get_admin_shop_detail (verified shop_id) for shop status and counts, "
+            "get_admin_orders for platform-wide order monitoring, get_admin_audit_logs for recent admin actions, "
+            "and get_admin_recommendation_overview for active MLOps model deployment, registered models, and recent "
+            "dataset extraction / training jobs."
+        ),
     ),
     state_guidance=(),
     security_guidance=(

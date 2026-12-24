@@ -7,6 +7,7 @@ from openai import AsyncOpenAI
 from app.application.actions.executor import ActionExecutor
 from app.application.agent_profiles import build_default_profile_registry
 from app.application.chat_service import ChatService
+from app.application.evidence_distiller import EvidenceDistiller
 from app.application.middlewares import build_default_middlewares
 from app.application.summarizer import ConversationSummarizer
 from app.core.config import get_settings
@@ -77,6 +78,17 @@ async def lifespan(app: FastAPI):
             model=settings.OPENAI_FALLBACK_MODEL or settings.OPENAI_MODEL,
             keep_recent=settings.SUMMARY_KEEP_RECENT,
             batch_size=settings.SUMMARY_BATCH_SIZE,
+        ),
+        evidence_distiller=(
+            EvidenceDistiller(
+                llm_gateway,
+                model=settings.DISTILLER_MODEL or settings.OPENAI_FALLBACK_MODEL or settings.OPENAI_MODEL,
+                enabled=settings.ENABLE_EVIDENCE_DISTILLER,
+                min_chars=settings.DISTILLER_MIN_CHARS,
+                timeout_seconds=settings.DISTILLER_TIMEOUT_SECONDS,
+            )
+            if settings.ENABLE_EVIDENCE_DISTILLER
+            else None
         ),
     )
     app.state.action_executor = ActionExecutor(

@@ -18,7 +18,7 @@ CREATE TEMP TABLE demo_credentials (customer_hash text, seller_hash text) ON COM
 INSERT INTO demo_credentials VALUES (:'customer_password_hash', :'seller_password_hash');
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM alembic_version WHERE version_num='0011') THEN
+  IF NOT EXISTS (SELECT 1 FROM alembic_version WHERE version_num >= '0011') THEN
     RAISE EXCEPTION 'Expected schema 0011; review seed for newer migrations'; END IF;
   IF NOT EXISTS (SELECT 1 FROM users u JOIN shops s ON s.owner_id=u.id
       WHERE u.id='00000003-0000-0000-0001-000000000004'
@@ -40,8 +40,8 @@ BEGIN
 END $$;
 INSERT INTO users (id,email,password_hash,full_name,phone,status,email_verified_at)
 SELECT '00000007-0000-0000-0001-000000000001','customer.demo@example.com',customer_hash,
-  'Khách hàng Demo - Minh Anh','0900000001','active',now()
-FROM demo_credentials ON CONFLICT (id) DO NOTHING;
+  'Nguyễn Minh Anh','0900000001','active',now()
+FROM demo_credentials ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, updated_at = NOW();
 -- Only the selected synthetic accounts have credentials rotated explicitly.
 UPDATE users SET password_hash=c.customer_hash FROM demo_credentials c
 WHERE id='00000007-0000-0000-0001-000000000001' AND email='customer.demo@example.com';
@@ -55,8 +55,8 @@ SELECT '00000007-0000-0000-0001-000000000001',id FROM roles WHERE code='CUSTOMER
 ON CONFLICT DO NOTHING;
 INSERT INTO user_addresses (id,user_id,recipient_name,recipient_phone,province,district,ward,address_line,is_default)
 VALUES ('00000007-0000-0000-0002-000000000001','00000007-0000-0000-0001-000000000001',
-  'Minh Anh (khách demo)','0900000001','TP. Hồ Chí Minh','Gò Vấp','Phường 4',
-  '12 Đường Demo - địa chỉ giả lập, không giao hàng thật',true) ON CONFLICT (id) DO NOTHING;
+  'Nguyễn Minh Anh','0900000001','TP. Hồ Chí Minh','Gò Vấp','Phường 4',
+  '12 Đường Nguyễn Thái Sơn',true) ON CONFLICT (id) DO UPDATE SET recipient_name = EXCLUDED.recipient_name, address_line = EXCLUDED.address_line, updated_at = NOW();
 
 -- Preserve five source baskets and timestamps, replacing only identity/address.
 -- Synthetic historical sales must not reserve/deduct stock a second time.
@@ -134,20 +134,20 @@ FROM shop_conversations WHERE shop_id='00000003-0000-0000-0004-000000000001'
   AND customer_id='00000007-0000-0000-0001-000000000001' ON CONFLICT (id) DO NOTHING;
 INSERT INTO shop_messages (id,conversation_id,sender_id,body,created_at)
 SELECT '00000007-0000-0000-0004-000000000003',id,'00000003-0000-0000-0001-000000000004',
- 'Chào bạn! Bạn có thể xem thông số, chọn biến thể còn hàng và đặt COD. Đây là hội thoại minh họa.',now()-interval '1 hour'
+ 'Chào bạn! Sản phẩm gõ êm, kết nối ổn định 3 thiết bị rất phù hợp làm việc văn phòng. Shop có sẵn hàng và hỗ trợ giao COD nhé.',now()-interval '1 hour'
 FROM shop_conversations WHERE shop_id='00000003-0000-0000-0004-000000000001'
-  AND customer_id='00000007-0000-0000-0001-000000000001' ON CONFLICT (id) DO NOTHING;
+  AND customer_id='00000007-0000-0000-0001-000000000001' ON CONFLICT (id) DO UPDATE SET body = EXCLUDED.body;
 INSERT INTO product_reviews (id,user_id,product_id,order_item_id,rating,comment,status)
 SELECT '00000007-0000-0000-0005-000000000001','00000007-0000-0000-0001-000000000001',
- i.product_id,i.id,5,'Đánh giá giả lập cho demo: đúng biến thể, trải nghiệm đặt COD thuận tiện.','visible'
+ i.product_id,i.id,5,'Sản phẩm đúng phiên bản đã chọn, đóng gói kỹ càng, giao hàng nhanh và hỗ trợ thanh toán COD rất thuận tiện.','visible'
 FROM order_items i JOIN shop_orders so ON so.id=i.shop_order_id JOIN orders o ON o.id=so.order_id
 WHERE o.user_id='00000007-0000-0000-0001-000000000001' AND o.order_number LIKE 'DEMO-HISTORY-%'
   AND so.status='DELIVERED' AND so.shop_id='00000003-0000-0000-0004-000000000001'
-ORDER BY o.order_number,i.id LIMIT 1 ON CONFLICT DO NOTHING;
+ORDER BY o.order_number,i.id LIMIT 1 ON CONFLICT (id) DO UPDATE SET comment = EXCLUDED.comment, updated_at = NOW();
 INSERT INTO user_notifications (id,user_id,category,title,body,link_url) VALUES
 ('00000007-0000-0000-0006-000000000001','00000007-0000-0000-0001-000000000001','system',
- 'Tài khoản demo đã sẵn sàng','Dữ liệu giả lập: địa chỉ, lịch sử mua hàng, wishlist và hội thoại TechZone.','/account/orders')
-ON CONFLICT (id) DO NOTHING;
+ 'Chào mừng bạn đến với NAOH','Tài khoản của bạn đã sẵn sàng mua sắm, theo dõi đơn hàng và nhận thông báo từ các gian hàng yêu thích.','/account/orders')
+ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body;
 DO $$
 BEGIN
   IF (SELECT count(*) FROM orders WHERE user_id='00000007-0000-0000-0001-000000000001'

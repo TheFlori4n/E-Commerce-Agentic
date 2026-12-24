@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     TURN_TIMEOUT_SECONDS: float = Field(default=90, gt=0, le=300)
     PROMPT_VERSION: str = "v2.0"
     ENABLE_INTENT_ROUTING: bool = False
+    ENABLE_EVIDENCE_DISTILLER: bool = True
+    DISTILLER_MODEL: str = ""
+    DISTILLER_MIN_CHARS: int = Field(default=2400, ge=400, le=20000)
+    DISTILLER_TIMEOUT_SECONDS: float = Field(default=12.0, gt=1.0, le=45.0)
 
     MAX_TOOL_ROUNDS: int = Field(default=5, ge=1, le=8)
     MAX_HISTORY_MESSAGES: int = Field(default=12, ge=2, le=40)
